@@ -1,74 +1,49 @@
 import { db } from "@/lib/server/supabase";
 import { clientIp, forbidden, handle, notFound, ok, tooMany } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/session";
-import { presignDownload, DOWNLOAD_URL_TTL } from "@/lib/server/storage";
+import { productAccess } from "@/lib/server/commerce";
+import { DOWNLOAD_URL_TTL, signedDownloadUrl } from "@/lib/server/storage";
+import { rateLimit } from "@/lib/server/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-const MAX_DOWNLOADS_PER_DAY = 30;
+const MAX_PER_FILE_PER_DAY = 25;
 
-type Ctx = { params: Promise<{ fileId: string }> };
-
-/** Loads the file and checks that the caller is its owner or has a confirmed (paid) purchase. */
-async function authorize(req: Request, ctx: Ctx) {
+/** Issues a 5-minute signed URL — only to the owner, a paying buyer (direct or via bundle) or staff. */
+export const POST = handle(async (req: Request, ctx: { params: Promise<{ fileId: string }> }) => {
   const s = await requireUser(req);
+  rateLimit(`dl:${s.profileId}`, 30, 60_000);
   const { fileId } = await ctx.params;
   const supa = db();
-  const { data: file } = await supa
-    .from("files")
-    .select("id, slug, title, extension, size_bytes, owner_id, storage_key, original_name, mime_type, status")
+  const { data: f } = await supa
+    .from("product_files")
+    .select("id, storage_path, original_name, scan_status, uploaded_at, product:products(id, creator_id, status)")
     .eq("id", fileId)
     .maybeSingle();
-  if (!file || file.status === "uploading") throw notFound("File not found");
-  if (file.status === "blocked") throw forbidden("This file was removed by moderation");
+  const product = f?.product as unknown as { id: string; creator_id: string; status: string } | null;
+  if (!f || !product || !f.uploaded_at) throw notFound("File not found");
 
-  const isOwner = file.owner_id === s.profileId;
-  let purchase: { id: string; reference: string; paid_at: string; price_nano: string } | null = null;
-  if (!isOwner) {
-    const { data: p } = await supa
-      .from("purchases")
-      .select("id, reference, paid_at, price_nano")
-      .eq("file_id", fileId)
-      .eq("buyer_id", s.profileId)
-      .eq("status", "paid")
-      .maybeSingle();
-    if (!p) throw forbidden("Purchase required");
-    purchase = { ...p, price_nano: String(p.price_nano) };
-  }
-  return { s, file, fileId, isOwner, purchase, supa };
-}
-
-/** Metadata for the download screen (no URL). */
-export const GET = handle(async (req: Request, ctx: Ctx) => {
-  const { file, isOwner, purchase } = await authorize(req, ctx);
-  return ok({
-    file: { id: file.id, slug: file.slug, title: file.title, extension: file.extension, size_bytes: Number(file.size_bytes), original_name: file.original_name },
-    isOwner,
-    purchase,
-  });
-});
-
-/** Issues a 5-minute signed download URL to the owner or a buyer with a confirmed payment. */
-export const POST = handle(async (req: Request, ctx: Ctx) => {
-  const { s, file, fileId, isOwner, purchase, supa } = await authorize(req, ctx);
-  const purchaseId = purchase?.id ?? null;
+  const access = await productAccess(s, product);
+  if (!access) throw forbidden("Purchase required");
+  if (product.status === "removed" && access.kind !== "staff") throw forbidden("This product was removed by moderation");
+  if (f.scan_status !== "clean" && access.kind !== "owner" && access.kind !== "staff") throw forbidden("File is being checked");
 
   const { count } = await supa
-    .from("downloads")
+    .from("download_logs")
     .select("id", { count: "exact", head: true })
-    .eq("file_id", fileId)
     .eq("user_id", s.profileId)
-    .gt("created_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString());
-  if ((count ?? 0) >= MAX_DOWNLOADS_PER_DAY) throw tooMany("Daily download limit reached for this file");
+    .eq("product_file_id", fileId)
+    .gt("created_at", new Date(Date.now() - 86400_000).toISOString());
+  if ((count ?? 0) >= MAX_PER_FILE_PER_DAY) throw tooMany("Daily download limit reached for this file");
 
-  const url = await presignDownload(file.storage_key, file.original_name, file.mime_type);
-  await supa.from("downloads").insert({
-    file_id: fileId,
+  const url = await signedDownloadUrl(f.storage_path, f.original_name);
+  await supa.from("download_logs").insert({
     user_id: s.profileId,
-    purchase_id: purchaseId,
-    is_owner: isOwner,
+    product_file_id: fileId,
+    order_id: access.orderId,
+    access: access.kind,
     ip: clientIp(req),
     user_agent: req.headers.get("user-agent")?.slice(0, 300) ?? null,
   });
-  return ok({ url, fileName: file.original_name, expiresIn: DOWNLOAD_URL_TTL });
+  return ok({ url, fileName: f.original_name, expiresIn: DOWNLOAD_URL_TTL });
 });

@@ -1,37 +1,28 @@
 import { db } from "@/lib/server/supabase";
-import { handle, ok } from "@/lib/server/http";
-import { requireAdmin } from "@/lib/server/session";
-import { getSettings } from "@/lib/server/settings";
 import { env } from "@/lib/server/env";
-import { parseAddress, toFriendly } from "@/lib/ton/address";
+import { handle, ok } from "@/lib/server/http";
+import { requireRole } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle(async (req: Request) => {
-  await requireAdmin(req);
+  const s = await requireRole(req, "moderator");
   const supa = db();
-  const [{ data: stats, error }, settings, { data: recent }, { data: problems }, { data: files }] = await Promise.all([
+  const since = new Date(Date.now() - 14 * 86400_000).toISOString();
+  const [{ data: stats, error }, { data: recent }] = await Promise.all([
     supa.rpc("admin_stats"),
-    getSettings(),
-    supa
-      .from("purchases")
-      .select("id, reference, status, price_nano, platform_amount_nano, created_at, paid_at, file:files(title, slug), buyer:profiles!purchases_buyer_id_fkey(username, telegram_id)")
-      .order("created_at", { ascending: false })
-      .limit(50),
-    supa
-      .from("purchases")
-      .select("id, reference, status, price_nano, created_at, file:files(title)")
-      .in("status", ["partial", "failed"])
-      .order("created_at", { ascending: false })
-      .limit(50),
-    supa
-      .from("files")
-      .select("id, slug, title, status, price_nano, sales_count, created_at, owner:profiles!files_owner_id_fkey(username, telegram_id)")
-      .neq("status", "uploading")
-      .order("created_at", { ascending: false })
-      .limit(100),
+    supa.from("orders").select("paid_at, amount_stars, platform_fee_stars, referrer_amount_stars").eq("status", "paid").gt("paid_at", since),
   ]);
   if (error) throw error;
-  const pw = parseAddress(settings.platform_wallet);
-  return ok({ stats, settings: { ...settings, platform_wallet: pw ? toFriendly(pw, env.tonNetwork()) : null }, network: env.tonNetwork(), recent: recent ?? [], problems: problems ?? [], files: files ?? [] });
+  const days: Record<string, { gross: number; fees: number; orders: number }> = {};
+  for (let i = 13; i >= 0; i--) days[new Date(Date.now() - i * 86400_000).toISOString().slice(0, 10)] = { gross: 0, fees: 0, orders: 0 };
+  for (const o of recent ?? []) {
+    const d = o.paid_at?.slice(0, 10);
+    if (d && days[d]) {
+      days[d].gross += o.amount_stars;
+      days[d].fees += o.platform_fee_stars - o.referrer_amount_stars;
+      days[d].orders += 1;
+    }
+  }
+  return ok({ role: s.role, stats, testEnv: env.telegramTestEnv(), daily: Object.entries(days).map(([date, v]) => ({ date, ...v })) });
 });

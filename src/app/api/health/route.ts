@@ -3,7 +3,7 @@ import { ok } from "@/lib/server/http";
 
 export const dynamic = "force-dynamic";
 
-/** Lists which configuration groups are missing (names only, never values). */
+/** Which configuration groups are missing (names only). */
 export async function GET() {
-  return ok({ ...configStatus(), network: env.tonNetwork(), devLogin: env.devLoginAllowed() });
+  return ok({ ...configStatus(), devLogin: env.devLoginAllowed(), testEnv: env.telegramTestEnv(), demo: env.demoMode() });
 }

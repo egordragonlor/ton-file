@@ -113,3 +113,16 @@ input, textarea {
 
 /* TON Connect button sizing inside our cards */
 tc-root { font-family: var(--font-sans) !important; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+:focus-visible {
+  outline: 2px solid rgb(167 139 250 / 0.9);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

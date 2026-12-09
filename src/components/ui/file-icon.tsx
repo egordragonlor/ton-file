@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { FileText, Image as ImageIcon, Music, Video, Archive, Box, Type, SlidersHorizontal, Layers, File } from "lucide-react";
+import { FileText, Image as ImageIcon, Music, Video, Archive, Box, Type, SlidersHorizontal, Layers, File, Code2 } from "lucide-react";
 import { kindOf } from "@/lib/shared/file-types";
 
 const MAP = {
@@ -12,6 +12,7 @@ const MAP = {
   font: { Icon: Type, g: "from-pink-500/25 to-rose-500/5", c: "text-pink-300" },
   preset: { Icon: SlidersHorizontal, g: "from-sky-500/25 to-blue-500/5", c: "text-sky-300" },
   project: { Icon: Layers, g: "from-indigo-500/30 to-violet-500/10", c: "text-indigo-300" },
+  code: { Icon: Code2, g: "from-lime-500/25 to-emerald-500/5", c: "text-lime-300" },
   other: { Icon: File, g: "from-white/10 to-white/0", c: "text-white/60" },
 } as const;
 

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 import { useSession } from "./session";
 
-/** Small data hook: fetches once the session is ready, exposes reload(). */
-export function useApi<T>(path: string | null) {
+/** Fetches once the session is settled (ready, or "outside" for public data). */
+export function useApi<T>(path: string | null, opts: { public?: boolean } = {}) {
   const { status } = useSession();
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,9 +23,13 @@ export function useApi<T>(path: string | null) {
     }
   }, [path]);
 
+  const canLoad = status === "ready" || (opts.public && status === "outside");
   useEffect(() => {
-    if (status === "ready" && path) reload();
-  }, [status, path, reload]);
+    if (canLoad && path) {
+      setLoading(true);
+      reload();
+    }
+  }, [canLoad, path, reload]);
 
   return { data, error, loading: loading && !data, reload, setData };
 }

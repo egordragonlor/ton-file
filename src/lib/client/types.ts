@@ -1,41 +1,54 @@
-export interface FileItem {
+export type Locale = "en" | "ru" | "uk";
+export type Role = "user" | "moderator" | "admin";
+
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
+  icon: string;
+}
+
+export interface ProductFile {
+  id: string;
+  name: string;
+  extension: string;
+  size_bytes: number;
+  scan_status?: "pending" | "clean" | "rejected";
+  scan_note?: string | null;
+  uploaded?: boolean;
+}
+
+export interface Creator {
+  id: string;
+  handle: string | null;
+  name: string;
+  avatar_url: string | null;
+  is_verified: boolean;
+}
+
+export interface Product {
   id: string;
   slug: string;
   title: string;
   description: string | null;
-  original_name: string;
-  extension: string;
-  mime_type: string;
-  size_bytes: number;
-  price_nano: string;
-  status: "uploading" | "active" | "paused" | "deleted" | "blocked";
+  price_stars: number;
+  status: "draft" | "pending_review" | "published" | "unpublished" | "removed";
+  is_bundle: boolean;
+  is_featured: boolean;
+  is_demo: boolean;
   sales_count: number;
-  revenue_nano: string;
   views_count: number;
-  created_at: string;
-  published_at: string | null;
+  category: { slug: string; name: string; icon: string } | null;
+  cover_url: string | null;
+  images: { id: string; url: string }[];
+  files: ProductFile[];
+  total_size: number;
+  creator: Creator | null;
   share_url: string;
-}
-
-export interface Purchase {
-  id: string;
-  file_id: string;
-  reference: string;
-  network: string;
-  status: "pending" | "partial" | "paid" | "expired" | "failed";
-  price_nano: string;
-  seller_amount_nano: string;
-  platform_amount_nano: string;
-  referrer_amount_nano: string;
-  expires_at: string;
-  paid_at: string | null;
+  published_at: string | null;
   created_at: string;
-}
-
-export interface TonTransactionRequest {
-  validUntil: number;
-  network: string;
-  messages: { address: string; amount: string; payload?: string }[];
+  revenue_stars?: number;
+  removed_reason?: string | null;
 }
 
 export interface Me {
@@ -45,24 +58,38 @@ export interface Me {
   first_name: string | null;
   last_name: string | null;
   photo_url: string | null;
-  wallet_address: string | null;
-  wallet_friendly: string | null;
+  locale: Locale;
+  notify_sales: boolean;
+  notify_purchases: boolean;
+  terms_accepted_at: string | null;
   referral_code: string;
   referral_link: string;
-  notify_sales: boolean;
-  isAdmin: boolean;
+  role: Role;
+  creator: { handle: string; display_name: string; bio: string | null; avatar_url: string | null; is_verified: boolean } | null;
   created_at: string;
 }
 
 export interface PublicConfig {
-  network: "mainnet" | "testnet";
   botUsername: string | null;
   appShortName: string | null;
+  testEnv: boolean;
+  demo: boolean;
   commissionBps: number;
   referralShareBps: number;
-  maxFileSizeBytes: number;
-  minPriceNano: string;
-  maxPriceNano: string;
+  holdDays: number;
+  minPriceStars: number;
+  maxPriceStars: number;
+  maxFileSizeMb: number;
+  maxFilesPerProduct: number;
+  moderationRequired: boolean;
   salesEnabled: boolean;
-  paymentsReady: boolean;
+  supportContact: string | null;
+  categories: Category[];
+}
+
+export interface Balance {
+  pending: number;
+  available: number;
+  settled: number;
+  lifetime: number;
 }

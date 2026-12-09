@@ -1,30 +1,40 @@
 /**
- * Deep links. Telegram passes the `startapp` value to the Mini App as
- * `start_param` (allowed chars: A-Z a-z 0-9 _ -, max 512).
- *   file page:            f_<slug>
- *   file page + referral: f_<slug>-r_<code>
- *   referral only:        r_<code>
+ * Deep links. `startapp` reaches the Mini App as `start_param`
+ * (allowed: A-Z a-z 0-9 _ -, max 512 chars). Parts are joined with "-":
+ *   p_<slug>      product page        (also accepts product_<slug>)
+ *   s_<handle>    creator store       (also accepts store_<handle>)
+ *   r_<code>      referral code       (also accepts ref_<code>)
+ * e.g. https://t.me/<bot>/<app>?startapp=p_Ab3dE9xYz-r_k3Jd9sQa
  */
-export function buildStartParam(opts: { slug?: string; ref?: string }) {
+export interface StartParams {
+  product?: string;
+  store?: string;
+  ref?: string;
+}
+
+export function buildStartParam(p: StartParams) {
   const parts: string[] = [];
-  if (opts.slug) parts.push(`f_${opts.slug}`);
-  if (opts.ref) parts.push(`r_${opts.ref}`);
+  if (p.product) parts.push(`p_${p.product}`);
+  if (p.store) parts.push(`s_${p.store}`);
+  if (p.ref) parts.push(`r_${p.ref}`);
   return parts.join("-");
 }
 
-export function parseStartParam(param: string | null | undefined): { slug?: string; ref?: string } {
-  const out: { slug?: string; ref?: string } = {};
+export function parseStartParam(param: string | null | undefined): StartParams {
+  const out: StartParams = {};
   if (!param) return out;
   for (const part of param.split("-")) {
-    const m = /^([fr])_([A-Za-z0-9]{4,32})$/.exec(part);
+    const m = /^(p|product|s|store|r|ref)_([A-Za-z0-9_]{3,32})$/.exec(part);
     if (!m) continue;
-    if (m[1] === "f") out.slug = m[2];
+    if (m[1].startsWith("p")) out.product = m[2];
+    else if (m[1].startsWith("s")) out.store = m[2].toLowerCase();
     else out.ref = m[2];
   }
   return out;
 }
 
-export function miniAppLink(botUsername: string, appShortName: string | undefined | null, startParam?: string) {
-  const base = appShortName ? `https://t.me/${botUsername}/${appShortName}` : `https://t.me/${botUsername}`;
-  return startParam ? `${base}?startapp=${encodeURIComponent(startParam)}` : appShortName ? base : `${base}?startapp`;
+export function miniAppLink(bot: string, shortName: string | null | undefined, startParam?: string) {
+  const base = shortName ? `https://t.me/${bot}/${shortName}` : `https://t.me/${bot}`;
+  if (startParam) return `${base}?startapp=${encodeURIComponent(startParam)}`;
+  return shortName ? base : `${base}?startapp`;
 }

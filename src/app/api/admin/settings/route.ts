@@ -1,47 +1,39 @@
 import { z } from "zod";
 import { db } from "@/lib/server/supabase";
-import { badRequest, handle, ok, readJson } from "@/lib/server/http";
-import { requireAdmin } from "@/lib/server/session";
+import { handle, ok, readJson } from "@/lib/server/http";
+import { requireRole } from "@/lib/server/session";
 import { getSettings } from "@/lib/server/settings";
-import { parseAddress, toRaw } from "@/lib/ton/address";
-import { toNano } from "@/lib/shared/ton-amount";
+import { logAdmin } from "@/lib/server/audit";
 
 export const dynamic = "force-dynamic";
 
-const Patch = z.object({
-  commission_bps: z.number().int().min(0).max(5000).optional(),
-  referral_share_bps: z.number().int().min(0).max(10000).optional(),
-  platform_wallet: z.string().max(100).nullable().optional(),
-  max_file_size_mb: z.number().int().min(1).max(5000).optional(),
-  min_price_ton: z.string().max(30).optional(),
-  sales_enabled: z.boolean().optional(),
+export const GET = handle(async (req: Request) => {
+  await requireRole(req, "admin");
+  return ok({ settings: await getSettings() });
 });
 
-/** Commission and platform settings. Changes apply to new payment intents only. */
+const Patch = z.object({
+  commission_bps: z.number().int().min(0).max(9000).optional(),
+  referral_share_bps: z.number().int().min(0).max(10000).optional(),
+  hold_days: z.number().int().min(0).max(365).optional(),
+  min_price_stars: z.number().int().min(1).max(100000).optional(),
+  max_price_stars: z.number().int().min(1).max(100000).optional(),
+  max_file_size_mb: z.number().int().min(1).max(5120).optional(),
+  max_files_per_product: z.number().int().min(1).max(50).optional(),
+  moderation_required: z.boolean().optional(),
+  sales_enabled: z.boolean().optional(),
+  support_contact: z.string().trim().max(200).nullable().optional(),
+});
+
+/** Commission and platform rules. Apply to NEW orders only (existing orders keep their split). */
 export const PATCH = handle(async (req: Request) => {
-  const admin = await requireAdmin(req);
+  const s = await requireRole(req, "admin");
   const b = Patch.parse(await readJson(req));
-  const update: Record<string, unknown> = { updated_by: admin.profileId };
-  if (b.commission_bps !== undefined) update.commission_bps = b.commission_bps;
-  if (b.referral_share_bps !== undefined) update.referral_share_bps = b.referral_share_bps;
-  if (b.sales_enabled !== undefined) update.sales_enabled = b.sales_enabled;
-  if (b.max_file_size_mb !== undefined) update.max_file_size_bytes = b.max_file_size_mb * 1024 * 1024;
-  if (b.min_price_ton !== undefined) {
-    try {
-      update.min_price_nano = toNano(b.min_price_ton).toString();
-    } catch {
-      throw badRequest("invalid_price", "Invalid min price");
-    }
-  }
-  if (b.platform_wallet !== undefined) {
-    if (b.platform_wallet === null || b.platform_wallet === "") update.platform_wallet = null;
-    else {
-      const a = parseAddress(b.platform_wallet);
-      if (!a) throw badRequest("invalid_wallet", "Invalid TON address");
-      update.platform_wallet = toRaw(a);
-    }
-  }
-  const { error } = await db().from("platform_settings").update(update).eq("id", 1);
+  const before = await getSettings();
+  const { error } = await db().from("platform_settings").update({ ...b, updated_by: s.profileId }).eq("id", 1);
   if (error) throw error;
+  await logAdmin(s.profileId, "settings.update", "platform_settings", "1", {
+    changes: Object.fromEntries(Object.keys(b).map((k) => [k, { from: before[k as keyof typeof before], to: b[k as keyof typeof b] }])),
+  });
   return ok({ settings: await getSettings() });
 });

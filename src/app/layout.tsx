@@ -6,8 +6,8 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TON FILE — sell files for TON",
-  description: "Upload any digital file, set a price in TON, share a link, get paid straight to your wallet.",
+  title: "TON FILE — every file can be a product",
+  description: "Digital file commerce inside Telegram. Sell 3D assets, presets, templates and more for Telegram Stars.",
   icons: { icon: "/icon-32.png", apple: "/icon-180.png" },
 };
 

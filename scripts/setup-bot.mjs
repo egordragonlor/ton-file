@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * Configures the Telegram bot for TON FILE using official Bot API methods:
- *   setWebhook, setMyCommands, setChatMenuButton, getWebhookInfo
- * Usage: npm run bot:setup   (reads .env.local / .env or the process env)
+ * Configures the Telegram bot with official Bot API methods:
+ *   setWebhook (with secret_token), setMyCommands, setChatMenuButton,
+ *   setMyDescription, setMyShortDescription, getWebhookInfo
+ * Honors TELEGRAM_TEST_ENV=true (uses https://api.telegram.org/bot<token>/test/…).
+ * Usage: npm run bot:setup
  */
 import { readFileSync, existsSync } from "node:fs";
 
@@ -13,31 +15,22 @@ for (const file of [".env.local", ".env"]) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
 }
-
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
 const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-
-const missing = [
-  !token && "TELEGRAM_BOT_TOKEN",
-  !appUrl && "NEXT_PUBLIC_APP_URL",
-  !secret && "TELEGRAM_WEBHOOK_SECRET",
-].filter(Boolean);
+const testEnv = process.env.TELEGRAM_TEST_ENV === "true";
+const missing = [!token && "TELEGRAM_BOT_TOKEN", !appUrl && "NEXT_PUBLIC_APP_URL", !secret && "TELEGRAM_WEBHOOK_SECRET"].filter(Boolean);
 if (missing.length) {
   console.error(`Missing: ${missing.join(", ")}`);
   process.exit(1);
 }
-if (!appUrl.startsWith("https://")) {
-  console.error("NEXT_PUBLIC_APP_URL must be https:// (Telegram requires HTTPS)");
+if (!testEnv && !appUrl.startsWith("https://")) {
+  console.error("NEXT_PUBLIC_APP_URL must be https:// in production (HTTP is allowed only in the test environment).");
   process.exit(1);
 }
-
+const base = `https://api.telegram.org/bot${token}${testEnv ? "/test" : ""}`;
 async function call(method, payload = {}) {
-  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  const res = await fetch(`${base}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
   const json = await res.json();
   if (!json.ok) throw new Error(`${method}: ${json.description}`);
   console.log(`✓ ${method}`);
@@ -47,18 +40,22 @@ async function call(method, payload = {}) {
 await call("setWebhook", {
   url: `${appUrl}/api/telegram/webhook`,
   secret_token: secret,
-  allowed_updates: ["message"],
-  drop_pending_updates: true,
+  allowed_updates: ["message", "pre_checkout_query"],
+  drop_pending_updates: false,
 });
 await call("setMyCommands", {
   commands: [
     { command: "start", description: "Open TON FILE" },
+    { command: "paysupport", description: "Help with a purchase" },
+    { command: "terms", description: "Terms of sale" },
     { command: "help", description: "How it works" },
   ],
 });
-await call("setChatMenuButton", {
-  menu_button: { type: "web_app", text: "Open", web_app: { url: appUrl } },
+await call("setChatMenuButton", { menu_button: { type: "web_app", text: "Open", web_app: { url: appUrl } } });
+await call("setMyShortDescription", { short_description: "Every file can be a product. Buy & sell digital files for Telegram Stars." });
+await call("setMyDescription", {
+  description: "TON FILE — a marketplace for digital files inside Telegram. Creators sell 3D assets, presets, templates, footage and code; buyers pay with Telegram Stars and download instantly.",
 });
 const info = await call("getWebhookInfo");
-console.log(`\nWebhook: ${info.url}\nPending updates: ${info.pending_update_count}${info.last_error_message ? `\nLast error: ${info.last_error_message}` : ""}`);
-console.log("\nNext: in @BotFather → /mybots → your bot → Bot Settings → Configure Mini App → set the URL to", appUrl);
+console.log(`\nEnvironment: ${testEnv ? "TEST" : "production"}\nWebhook: ${info.url}\nPending updates: ${info.pending_update_count}${info.last_error_message ? `\nLast error: ${info.last_error_message}` : ""}`);
+console.log(`\nNext: @BotFather → /mybots → your bot → Bot Settings → Configure Mini App → URL: ${appUrl}`);

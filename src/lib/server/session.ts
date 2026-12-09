@@ -8,16 +8,18 @@ const ISSUER = "ton-file";
 const AUDIENCE = "ton-file-app";
 const TTL_SECONDS = 60 * 60 * 12;
 
+export type Role = "user" | "moderator" | "admin";
+const RANK: Record<Role, number> = { user: 0, moderator: 1, admin: 2 };
+
 export interface SessionUser {
   profileId: string;
   telegramId: number;
+  role: Role;
 }
 
-function key() {
-  return new TextEncoder().encode(env.session());
-}
+const key = () => new TextEncoder().encode(env.session());
 
-export async function issueSession(user: SessionUser) {
+export async function issueSession(user: { profileId: string; telegramId: number }) {
   const token = await new SignJWT({ tg: user.telegramId })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.profileId)
@@ -29,16 +31,16 @@ export async function issueSession(user: SessionUser) {
   return { token, expiresIn: TTL_SECONDS };
 }
 
-/** Reads `Authorization: Bearer <token>`. Telegram webviews block third-party cookies, so we use headers. */
-export async function getSession(req: Request): Promise<SessionUser | null> {
+/** Effective role: DB role, upgraded to admin for ids in ADMIN_TELEGRAM_IDS (bootstrap). */
+export function effectiveRole(dbRole: Role, telegramId: number): Role {
+  return env.adminTelegramIds().has(String(telegramId)) ? "admin" : dbRole;
+}
+
+async function verifyToken(req: Request) {
   const header = req.headers.get("authorization");
   if (!header?.startsWith("Bearer ")) return null;
   try {
-    const { payload } = await jwtVerify(header.slice(7), key(), {
-      issuer: ISSUER,
-      audience: AUDIENCE,
-      algorithms: ["HS256"],
-    });
+    const { payload } = await jwtVerify(header.slice(7), key(), { issuer: ISSUER, audience: AUDIENCE, algorithms: ["HS256"] });
     if (!payload.sub || typeof payload.tg !== "number") return null;
     return { profileId: payload.sub, telegramId: payload.tg };
   } catch {
@@ -46,21 +48,30 @@ export async function getSession(req: Request): Promise<SessionUser | null> {
   }
 }
 
+/** Session if present and the account is active; otherwise null. Role is re-read from the DB on every request. */
+export async function getSession(req: Request): Promise<SessionUser | null> {
+  const t = await verifyToken(req);
+  if (!t) return null;
+  const { data } = await db().from("profiles").select("role, is_suspended").eq("id", t.profileId).maybeSingle();
+  if (!data || data.is_suspended) return null;
+  return { ...t, role: effectiveRole(data.role as Role, t.telegramId) };
+}
+
 export async function requireUser(req: Request): Promise<SessionUser> {
-  const s = await getSession(req);
-  if (!s) throw unauthorized();
-  const { data } = await db().from("profiles").select("is_banned").eq("id", s.profileId).maybeSingle();
+  const t = await verifyToken(req);
+  if (!t) throw unauthorized();
+  const { data } = await db().from("profiles").select("role, is_suspended").eq("id", t.profileId).maybeSingle();
   if (!data) throw unauthorized("Profile not found");
-  if (data.is_banned) throw forbidden("Account suspended");
-  return s;
+  if (data.is_suspended) throw forbidden("Account suspended");
+  return { ...t, role: effectiveRole(data.role as Role, t.telegramId) };
 }
 
-export function isAdmin(s: SessionUser) {
-  return env.adminTelegramIds().has(String(s.telegramId));
+export function hasRole(s: SessionUser, min: Role) {
+  return RANK[s.role] >= RANK[min];
 }
 
-export async function requireAdmin(req: Request): Promise<SessionUser> {
+export async function requireRole(req: Request, min: Role): Promise<SessionUser> {
   const s = await requireUser(req);
-  if (!isAdmin(s)) throw forbidden("Admins only");
+  if (!hasRole(s, min)) throw forbidden(min === "admin" ? "Admins only" : "Staff only");
   return s;
 }

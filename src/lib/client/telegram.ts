@@ -23,6 +23,9 @@ export interface TgWebApp {
   openLink(url: string, options?: { try_instant_view?: boolean }): void;
   openTelegramLink(url: string): void;
   downloadFile?(params: { url: string; file_name: string }, callback?: (accepted: boolean) => void): void;
+  openInvoice(url: string, callback?: (status: "paid" | "cancelled" | "failed" | "pending") => void): void;
+  MainButton: TgBottomButton;
+  themeParams: Record<string, string>;
   showAlert(message: string, callback?: () => void): void;
   showConfirm(message: string, callback?: (ok: boolean) => void): void;
   BackButton: { isVisible: boolean; show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
@@ -31,6 +34,20 @@ export interface TgWebApp {
     notificationOccurred(type: "error" | "success" | "warning"): void;
     selectionChanged(): void;
   };
+}
+
+export interface TgBottomButton {
+  isVisible: boolean;
+  setText(text: string): TgBottomButton;
+  onClick(cb: () => void): TgBottomButton;
+  offClick(cb: () => void): TgBottomButton;
+  show(): TgBottomButton;
+  hide(): TgBottomButton;
+  enable(): TgBottomButton;
+  disable(): TgBottomButton;
+  showProgress(leaveActive?: boolean): TgBottomButton;
+  hideProgress(): TgBottomButton;
+  setParams(params: { text?: string; color?: string; text_color?: string; is_active?: boolean; is_visible?: boolean; has_shine_effect?: boolean }): TgBottomButton;
 }
 
 declare global {
@@ -121,4 +138,26 @@ export function setupTelegramChrome() {
 
 export function backButton(): TgWebApp["BackButton"] | null {
   return atLeast("6.1") ? (tg()?.BackButton ?? null) : null;
+}
+
+/**
+ * Opens a Telegram Stars invoice (Bot API 6.1+). The returned status is only a
+ * UI hint — the app always confirms with the server, which trusts nothing but
+ * the bot's successful_payment update.
+ */
+export function openInvoice(url: string): Promise<"paid" | "cancelled" | "failed" | "pending" | "unsupported"> {
+  const w = tg();
+  if (!w?.initData || !atLeast("6.1")) return Promise.resolve("unsupported");
+  return new Promise((resolve) => w.openInvoice(url, (status) => resolve(status)));
+}
+
+export function mainButton(): TgBottomButton | null {
+  const w = tg();
+  return w?.initData && atLeast("6.0") ? w.MainButton : null;
+}
+
+export function openTelegramLink(url: string) {
+  const w = tg();
+  if (w?.initData) w.openTelegramLink(url);
+  else window.open(url, "_blank", "noopener,noreferrer");
 }
