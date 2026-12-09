@@ -12,7 +12,7 @@ export class BotApiError extends Error {
 }
 
 export async function botApi<T = unknown>(method: string, payload: Record<string, unknown> = {}): Promise<T> {
-  const { TELEGRAM_BOT_TOKEN } = env.telegram();
+  const TELEGRAM_BOT_TOKEN = env.botToken();
   const base = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}${env.telegramTestEnv() ? "/test" : ""}`;
   const res = await fetch(`${base}/${method}`, {
     method: "POST",

@@ -37,6 +37,7 @@ export const env = {
       TELEGRAM_BOT_TOKEN: read("TELEGRAM_BOT_TOKEN"),
       NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: read("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME"),
     }),
+  botToken: () => requireGroup("Telegram", { TELEGRAM_BOT_TOKEN: read("TELEGRAM_BOT_TOKEN") }).TELEGRAM_BOT_TOKEN,
   botUsername: () => read("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME") ?? "",
   appShortName: () => read("NEXT_PUBLIC_TELEGRAM_APP_SHORT_NAME"),
   webhookSecret: () =>
