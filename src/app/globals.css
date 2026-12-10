@@ -186,6 +186,12 @@ html[data-motion="off"] .live-border::before { animation: none; --spin: 120deg; 
 @keyframes swatch { from { transform: rotate(0deg) scale(1); } to { transform: rotate(40deg) scale(1.15); } }
 html[data-motion="off"] .swatch-flow { animation: none; }
 
+/* Infinite ticker */
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+html[data-motion="off"] .marquee-track { animation-duration: 90s; }
+
 /* Entrance helper for staggered lists */
 @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
 .rise > * { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }

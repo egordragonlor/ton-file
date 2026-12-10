@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useLocale } from "@/lib/client/i18n";
 import { ArrowUpRight, Plus, Briefcase, Clock3, Wallet, TrendingUp, Sparkles, MessageSquareText, CheckCircle2, Send, CircleDollarSign, Pencil } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { Button, Skeleton } from "@/components/ui/primitives";
@@ -42,15 +44,104 @@ const EVENT_ICON: Record<string, typeof Send> = {
   reply: MessageSquareText,
 };
 
+/** Rotating hype lines: line 1 = action, line 2 = payoff (gradient). */
+const HYPE: Record<"en" | "ru" | "uk", { lines: [string, string][]; ticker: string[] }> = {
+  ru: {
+    lines: [
+      ["Создавай.", "Получай TON."],
+      ["Сдавай работу.", "Без предоплат."],
+      ["Показывай.", "Без кидалова."],
+      ["Продавай.", "Звёзды → TON."],
+      ["Делай.", "Получай оплату."],
+      ["Работай.", "Как профи."],
+    ],
+    ticker: ["Клиент видит — платит — получает", "0% кидалова", "⭐ Stars → 💎 TON", "Правки без хаоса", "Оплата в 2 тапа", "Оригиналы только после оплаты"],
+  },
+  uk: {
+    lines: [
+      ["Створюй.", "Отримуй TON."],
+      ["Здавай роботу.", "Без передоплат."],
+      ["Показуй.", "Без кидалова."],
+      ["Продавай.", "Зірки → TON."],
+      ["Роби.", "Отримуй оплату."],
+      ["Працюй.", "Як профі."],
+    ],
+    ticker: ["Клієнт бачить — платить — отримує", "0% кидалова", "⭐ Stars → 💎 TON", "Правки без хаосу", "Оплата у 2 тапи", "Оригінали лише після оплати"],
+  },
+  en: {
+    lines: [
+      ["Create.", "Get paid in TON."],
+      ["Deliver.", "No prepayment."],
+      ["Show it.", "Zero ghosting."],
+      ["Sell.", "Stars → TON."],
+      ["Ship it.", "Get approved."],
+      ["Work.", "Like a pro."],
+    ],
+    ticker: ["Client sees — pays — gets it", "0% ghosting", "⭐ Stars → 💎 TON", "Revisions without chaos", "Pay in 2 taps", "Originals only after payment"],
+  },
+};
+
+const wordIn = {
+  initial: { opacity: 0, y: "70%", filter: "blur(10px)", rotateX: -50 },
+  animate: { opacity: 1, y: "0%", filter: "blur(0px)", rotateX: 0 },
+  exit: { opacity: 0, y: "-70%", filter: "blur(10px)", rotateX: 50 },
+};
+
 function Hero({ name }: { name: string }) {
   const d = useD();
+  const { locale } = useLocale();
+  const hype = HYPE[locale] ?? HYPE.en;
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((x) => (x + 1) % hype.lines.length), 2600);
+    return () => clearInterval(id);
+  }, [hype.lines.length]);
+  const [a, b] = hype.lines[i % hype.lines.length];
   return (
     <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mt-4">
-      <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#92929f]">{d("ov.kicker")}</p>
-      <h1 className="mt-2 font-display text-[34px] font-semibold leading-[1.02] tracking-[-0.03em]">
-        {d("ov.greeting").split(" ").slice(0, -1).join(" ")} <span className="gradient-text">{d("ov.greeting").split(" ").slice(-1)}</span>
+      <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#92929f]">
+        <span className="relative flex size-2">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--a1)] opacity-60" />
+          <span className="relative inline-flex size-2 rounded-full bg-[var(--a1)]" />
+        </span>
+        {d("ov.kicker")}
+      </p>
+      <h1 aria-live="polite" className="mt-2 font-display text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] [perspective:600px]">
+        <span className="relative block h-[1.1em] overflow-hidden">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={`a${i}-${locale}`} {...wordIn} transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }} className="absolute inset-x-0 block whitespace-nowrap">
+              {a}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <span className="relative block h-[1.15em] overflow-hidden">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={`b${i}-${locale}`} {...wordIn} transition={{ duration: 0.55, delay: 0.09, ease: [0.2, 0.7, 0.2, 1] }} className="gradient-text absolute inset-x-0 block whitespace-nowrap">
+              {b}
+            </motion.span>
+          </AnimatePresence>
+        </span>
       </h1>
-      <p className="mt-2 text-sm text-[#92929f]">{d("ov.hello", { name })}</p>
+      <div className="mt-2.5 flex items-center gap-1.5" aria-hidden>
+        {hype.lines.map((_, k) => (
+          <span key={k} className={`h-1 rounded-full transition-all duration-500 ${k === i ? "w-6 bg-[linear-gradient(90deg,var(--a1),var(--a2))]" : "w-1.5 bg-white/15"}`} />
+        ))}
+        <span className="ml-2 text-sm text-[#92929f]">{d("ov.hello", { name })}</span>
+      </div>
+      <div className="marquee -mx-4 mt-4 border-y border-white/[0.06] bg-white/[0.02] py-2" aria-hidden>
+        <div className="marquee-track">
+          {[0, 1].map((rep) => (
+            <span key={rep} className="flex shrink-0 items-center">
+              {hype.ticker.map((w) => (
+                <span key={w} className="flex items-center whitespace-nowrap px-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/70">
+                  {w}
+                  <span className="ml-6 text-[var(--a1)]">✦</span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
     </motion.section>
   );
 }
