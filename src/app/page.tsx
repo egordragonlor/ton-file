@@ -61,12 +61,12 @@ function CreateCta() {
     <Link href="/deals/new" className="group mt-5 block">
       <motion.div
         whileTap={{ scale: 0.985 }}
-        className="gradient-border relative overflow-hidden rounded-[24px] bg-[linear-gradient(125deg,rgba(139,92,246,0.22),rgba(56,189,248,0.08)_55%,rgba(23,23,31,0.95))] p-5"
+        className="live-border relative overflow-hidden rounded-[24px] bg-[linear-gradient(125deg,color-mix(in_srgb,var(--a1)_22%,transparent),color-mix(in_srgb,var(--a2)_8%,transparent)_55%,rgba(23,23,31,0.95))] p-5"
       >
         <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-violet-500/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-10 size-48 rounded-full bg-sky-400/10 blur-3xl" />
         <div className="relative flex items-center gap-4">
-          <span className="sheen grid size-12 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#8b5cf6,#38bdf8)] shadow-[0_12px_30px_-10px_rgba(139,92,246,0.9)]">
+          <span className="sheen grid size-12 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,var(--a1),var(--a2))] shadow-[0_12px_30px_-10px_color-mix(in_srgb,var(--a1)_90%,transparent)]">
             <Plus className="size-6 text-white" strokeWidth={2.4} />
           </span>
           <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export default function OverviewPage() {
               accent
               label={d("ov.totalEarnings")}
               icon={<TrendingUp className="size-4" />}
-              value={<Stars n={data.stats.earnings_stars} className="font-display text-[26px] font-semibold tracking-tight" />}
+              value={<Stars animate n={data.stats.earnings_stars} className="font-display text-[26px] font-semibold tracking-tight" />}
               sub={`≈ ${m.starsUsd(data.stats.earnings_stars)}`}
             />,
             <StatTile
@@ -125,7 +125,7 @@ export default function OverviewPage() {
               key="avail"
               label={d("ov.available")}
               icon={<Wallet className="size-4" />}
-              value={<Stars n={data.stats.available_stars} className="font-display text-[26px] font-semibold tracking-tight" />}
+              value={<Stars animate n={data.stats.available_stars} className="font-display text-[26px] font-semibold tracking-tight" />}
               sub={data.stats.pending_stars ? d("ov.onHold", { v: `${data.stats.pending_stars} ⭐` }) : `≈ ${m.starsUsd(data.stats.available_stars)}`}
             />,
           ].map((el, i) => (
@@ -164,7 +164,7 @@ export default function OverviewPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={deal.thumbnail_url} alt="" className="size-full object-cover opacity-90" />
                     ) : (
-                      <div className="size-full bg-[radial-gradient(circle_at_30%_30%,rgba(139,92,246,0.35),transparent_60%),radial-gradient(circle_at_80%_80%,rgba(56,189,248,0.25),transparent_60%)]" />
+                      <div className="size-full bg-[radial-gradient(circle_at_30%_30%,color-mix(in_srgb,var(--a1)_35%,transparent),transparent_60%),radial-gradient(circle_at_80%_80%,color-mix(in_srgb,var(--a2)_25%,transparent),transparent_60%)]" />
                     )}
                     <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-sky-200 backdrop-blur">
                       <Clock3 className="size-3" /> {ago(deal.last_activity_at)}

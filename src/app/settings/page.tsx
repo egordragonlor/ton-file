@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { AppearanceSheet } from "@/components/appearance-sheet";
+import { useD } from "@/lib/client/i18n-deals";
 import { clsx } from "clsx";
-import { ChevronRight, Bell, Globe, Gift, Copy, Share2, Shield, FileText, LayoutDashboard, LifeBuoy, Store, ShoppingBag } from "lucide-react";
+import { ChevronRight, Bell, Globe, Gift, Copy, Share2, Shield, FileText, LayoutDashboard, LifeBuoy, Store, ShoppingBag, Palette } from "lucide-react";
 import { AppShell, PageTitle } from "@/components/shell";
 import { Badge, Button, Card, SectionTitle, Toggle } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
@@ -39,6 +42,8 @@ export default function SettingsPage() {
   const toast = useToast();
   const { locale, setLocale } = useLocale();
   const { me, config, setMe } = useSession();
+  const d = useD();
+  const [appearance, setAppearance] = useState(false);
 
   async function patch(body: Partial<Me>) {
     try {
@@ -54,7 +59,7 @@ export default function SettingsPage() {
     <AppShell>
       <PageTitle title={t("settings.title")} />
       <Card className="mb-6 flex items-center gap-4 p-4">
-        <div className="grid size-14 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#7c3aed,#2563eb)] text-xl font-semibold">
+        <div className="grid size-14 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,var(--a1),var(--a2))] text-xl font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {me?.photo_url ? <img src={me.photo_url} alt="" className="size-full object-cover" /> : (name || "?")[0]}
         </div>
@@ -80,6 +85,16 @@ export default function SettingsPage() {
           </button>
         ))}
       </Card>
+
+      <Card className="mb-6">
+        <Row icon={<Palette className="size-4" />} label={d("ap.theme")} onClick={() => setAppearance(true)}>
+          <span className="mr-1 flex -space-x-1.5">
+            <span className="size-4 rounded-full bg-[var(--a1)] ring-2 ring-[#17171f]" />
+            <span className="size-4 rounded-full bg-[var(--a2)] ring-2 ring-[#17171f]" />
+          </span>
+        </Row>
+      </Card>
+      <AppearanceSheet open={appearance} onClose={() => setAppearance(false)} />
 
       <SectionTitle>{t("settings.account")}</SectionTitle>
       <Card className="mb-6 divide-y divide-white/[0.05]">
@@ -121,7 +136,7 @@ export default function SettingsPage() {
         <Row icon={<FileText className="size-4" />} label={t("settings.terms")} href="/terms" />
         <Row icon={<Shield className="size-4" />} label={t("settings.privacy")} href="/privacy" />
       </Card>
-      <p className="text-center text-xs text-white/25">TON FILE 2.0 · {t("app.tagline")}</p>
+      <p className="text-center text-xs text-white/25">TON FILE 3.1 · {t("app.tagline")}</p>
     </AppShell>
   );
 }

@@ -119,7 +119,7 @@ export default function WalletPage() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative mt-3 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[linear-gradient(140deg,#1b1530_0%,#12121a_45%,#0e1a26_100%)] p-6"
+        className="live-border relative mt-3 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[linear-gradient(140deg,color-mix(in_srgb,var(--a1)_22%,#12121a)_0%,#12121a_45%,color-mix(in_srgb,var(--a2)_14%,#12121a)_100%)] p-6"
       >
         <div className="pointer-events-none absolute -left-16 -top-20 size-64 rounded-full bg-violet-600/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-10 size-56 rounded-full bg-sky-400/15 blur-3xl" />
@@ -135,7 +135,7 @@ export default function WalletPage() {
           </span>
         </div>
         <motion.div key={withdrawable} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="relative mt-3">
-          <Stars n={withdrawable} className="font-display text-[44px] font-semibold leading-none tracking-[-0.03em]" />
+          <Stars animate n={withdrawable} className="font-display text-[44px] font-semibold leading-none tracking-[-0.03em]" />
           <p className="mt-2 text-sm text-white/60">
             ≈ {m.fmtTon(m.ton(withdrawable))} TON · {m.starsUsd(withdrawable)}
           </p>
@@ -162,11 +162,11 @@ export default function WalletPage() {
       </motion.section>
 
       <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <StatTile label={d("w.total")} value={<Stars n={data.balance.lifetime} className="font-display text-xl font-semibold" />} sub={`≈ ${m.starsUsd(data.balance.lifetime)}`} />
+        <StatTile label={d("w.total")} value={<Stars animate n={data.balance.lifetime} className="font-display text-xl font-semibold" />} sub={`≈ ${m.starsUsd(data.balance.lifetime)}`} />
         <StatTile
           label={d("w.pending")}
           icon={<Hourglass className="size-4" />}
-          value={<Stars n={data.balance.pending} className="font-display text-xl font-semibold" />}
+          value={<Stars animate n={data.balance.pending} className="font-display text-xl font-semibold" />}
           sub={d("w.pendingHint", { days: data.holdDays })}
         />
       </div>
@@ -183,7 +183,7 @@ export default function WalletPage() {
       {/* TON wallet */}
       <section className="card-solid mt-6 rounded-[22px] p-4">
         <div className="flex items-center gap-3">
-          <span className={clsx("grid size-11 place-items-center rounded-2xl", data.wallet ? "bg-[linear-gradient(135deg,#38bdf8,#8b5cf6)]" : "bg-white/[0.05]")}>
+          <span className={clsx("grid size-11 place-items-center rounded-2xl", data.wallet ? "bg-[linear-gradient(135deg,var(--a2),var(--a1))]" : "bg-white/[0.05]")}>
             <WalletIcon className={clsx("size-5", data.wallet ? "text-white" : "text-white/40")} />
           </span>
           <div className="min-w-0 flex-1">

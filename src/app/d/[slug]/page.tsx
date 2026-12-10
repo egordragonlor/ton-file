@@ -164,7 +164,7 @@ function PaySheet({ deal, versionNumber, open, onClose, onPaid, reload }: { deal
         <motion.div key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
           {view === "checkout" && (
             <>
-              <div className="gradient-border relative overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,rgba(139,92,246,0.16),#17171f_55%)] p-5">
+              <div className="gradient-border relative overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,color-mix(in_srgb,var(--a1)_16%,transparent),#17171f_55%)] p-5">
                 <div className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full bg-amber-300/10 blur-3xl" />
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#92929f]">{deal.title}</p>
                 <div className="mt-3"><Money stars={deal.price_stars} size="xl" sub="both" /></div>
@@ -200,7 +200,7 @@ function PaySheet({ deal, versionNumber, open, onClose, onPaid, reload }: { deal
                   <motion.span
                     key={i}
                     className="absolute size-1.5 rounded-full"
-                    style={{ background: i % 2 ? "#8b5cf6" : "#38bdf8" }}
+                    style={{ background: i % 2 ? "var(--a1)" : "var(--a2)" }}
                     initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
                     animate={{ x: Math.cos((i / 12) * Math.PI * 2) * 70, y: Math.sin((i / 12) * Math.PI * 2) * 70, opacity: 0, scale: 0.4 }}
                     transition={{ duration: 0.9, ease: "easeOut", delay: 0.15 }}
@@ -210,7 +210,7 @@ function PaySheet({ deal, versionNumber, open, onClose, onPaid, reload }: { deal
                   initial={{ scale: 0.4, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 260, damping: 16 }}
-                  className="grid size-24 place-items-center rounded-full bg-[linear-gradient(135deg,#34d399,#38bdf8)] shadow-[0_20px_60px_-15px_rgba(52,211,153,0.8)]"
+                  className="grid size-24 place-items-center rounded-full bg-[linear-gradient(135deg,#34d399,var(--a2))] shadow-[0_20px_60px_-15px_rgba(52,211,153,0.8)]"
                 >
                   <Check className="size-11 text-[#09090d]" strokeWidth={3} />
                 </motion.span>
@@ -352,7 +352,7 @@ export default function ClientDealPage({ params }: { params: Promise<{ slug: str
         <motion.section initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15, duration: 0.5 }} className="mt-6">
           <AnimatePresence mode="wait">
             <motion.div key={active.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <MediaStage file={active} locked={!unlocked} className="shadow-[0_40px_80px_-30px_rgba(139,92,246,0.35)]" />
+              <MediaStage file={active} locked={!unlocked} className="shadow-[0_40px_80px_-30px_color-mix(in_srgb,var(--a1)_35%,transparent)]" />
             </motion.div>
           </AnimatePresence>
           {files.length > 1 && (

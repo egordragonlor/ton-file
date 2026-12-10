@@ -41,7 +41,7 @@ function StepHeader({ step, onBack }: { step: number; onBack: () => void }) {
       <div className="mt-4 grid grid-cols-4 gap-1.5">
         {STEPS.map((s) => (
           <div key={s} className="h-1 overflow-hidden rounded-full bg-white/[0.07]">
-            <motion.div className="h-full bg-[linear-gradient(90deg,#8b5cf6,#38bdf8)]" initial={false} animate={{ width: s <= step ? "100%" : "0%" }} transition={{ duration: 0.45 }} />
+            <motion.div className="h-full bg-[linear-gradient(90deg,var(--a1),var(--a2))]" initial={false} animate={{ width: s <= step ? "100%" : "0%" }} transition={{ duration: 0.45 }} />
           </div>
         ))}
       </div>
@@ -162,7 +162,7 @@ export default function NewDealPage() {
         <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-10 text-center">
           <div className="relative mx-auto grid size-20 place-items-center">
             <span className="absolute inset-0 animate-pulse-ring rounded-full bg-violet-500/30" />
-            <span className="relative grid size-20 place-items-center rounded-full bg-[linear-gradient(135deg,#8b5cf6,#38bdf8)] shadow-[0_20px_50px_-15px_rgba(139,92,246,0.9)]">
+            <span className="relative grid size-20 place-items-center rounded-full bg-[linear-gradient(135deg,var(--a1),var(--a2))] shadow-[0_20px_50px_-15px_color-mix(in_srgb,var(--a1)_90%,transparent)]">
               <Link2 className="size-8 text-white" />
             </span>
           </div>
@@ -296,7 +296,7 @@ export default function NewDealPage() {
           )}
 
           {step === 4 && (
-            <div className="gradient-border relative overflow-hidden rounded-[24px] bg-[linear-gradient(160deg,rgba(139,92,246,0.14),rgba(23,23,31,0.95)_50%)] p-5">
+            <div className="gradient-border relative overflow-hidden rounded-[24px] bg-[linear-gradient(160deg,color-mix(in_srgb,var(--a1)_14%,transparent),rgba(23,23,31,0.95)_50%)] p-5">
               <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-violet-500/20 blur-3xl" />
               <p className="relative text-[11px] font-medium uppercase tracking-[0.16em] text-[#92929f]">{d("new.summary")}</p>
               <p className="relative mt-2 font-display text-2xl font-semibold leading-tight">{title}</p>

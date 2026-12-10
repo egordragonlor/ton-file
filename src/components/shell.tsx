@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { motion } from "motion/react";
-import { LayoutGrid, Briefcase, Sparkles, Wallet, Loader2, Send, AlertTriangle, Bell } from "lucide-react";
+import { LayoutGrid, Briefcase, Sparkles, Wallet, Loader2, Send, AlertTriangle, Bell, Palette } from "lucide-react";
+import { AppearanceSheet } from "./appearance-sheet";
 import { useD } from "@/lib/client/i18n-deals";
 import { Avatar } from "./deals/bits";
 import { useSession } from "@/lib/client/session";
@@ -16,7 +17,7 @@ import { Button, Card } from "./ui/primitives";
 export function Logo({ className }: { className?: string }) {
   return (
     <div className={clsx("flex items-center gap-2.5", className)}>
-      <div className="relative grid size-8 place-items-center overflow-hidden rounded-[10px] bg-[linear-gradient(135deg,#8b5cf6,#38bdf8)] shadow-[0_0_26px_-6px_rgba(139,92,246,0.9)]">
+      <div className="relative grid size-8 place-items-center overflow-hidden rounded-[10px] bg-[linear-gradient(135deg,var(--a1),var(--a2))] shadow-[0_0_26px_-6px_color-mix(in_srgb,var(--a1)_90%,transparent)]">
         <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" aria-hidden>
           <path d="M5 6.5h14L12 19 5 6.5Z" stroke="white" strokeWidth="1.9" strokeLinejoin="round" />
           <path d="M12 6.5V19" stroke="white" strokeWidth="1.9" />
@@ -32,6 +33,17 @@ export function Logo({ className }: { className?: string }) {
 function Header() {
   const { config, me, status } = useSession();
   const person = me ? { name: [me.first_name, me.last_name].filter(Boolean).join(" ") || me.username || "You", avatar_url: me.photo_url } : null;
+  const [appearance, setAppearance] = useState(false);
+  // First launch: let people pick their language and look right away.
+  useEffect(() => {
+    if (status !== "ready") return;
+    try {
+      if (!localStorage.getItem("tonfile.onboarded")) {
+        localStorage.setItem("tonfile.onboarded", "1");
+        setAppearance(true);
+      }
+    } catch {}
+  }, [status]);
   return (
     <header className="sticky top-0 z-30 -mx-4 mb-1 flex items-center justify-between bg-[#09090d]/75 px-4 py-3 backdrop-blur-xl">
       <Link href="/" aria-label="TON FILE home">
@@ -40,6 +52,17 @@ function Header() {
       <div className="flex items-center gap-2">
         {config?.testEnv && <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">Test</span>}
         {config?.demo && <span className="rounded-full border border-sky-400/25 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">Demo</span>}
+        <button
+          aria-label="Appearance and language"
+          onClick={() => {
+            haptic.tap();
+            setAppearance(true);
+          }}
+          className="group relative grid size-9 place-items-center overflow-hidden rounded-full border border-white/[0.08] bg-white/[0.04] transition active:scale-95"
+        >
+          <span className="swatch-flow absolute -inset-2 opacity-40 [background:radial-gradient(circle_at_30%_30%,var(--a1),transparent_60%),radial-gradient(circle_at_75%_75%,var(--a2),transparent_60%)]" />
+          <Palette className="relative size-4 text-white/85" />
+        </button>
         {status === "ready" && (
           <>
             <Link href="/deals?f=review" aria-label="Notifications" onClick={() => haptic.tap()} className="grid size-9 place-items-center rounded-full border border-white/[0.08] bg-white/[0.04]">
@@ -51,6 +74,7 @@ function Header() {
           </>
         )}
       </div>
+      <AppearanceSheet open={appearance} onClose={() => setAppearance(false)} />
     </header>
   );
 }
@@ -74,7 +98,7 @@ function BottomNav() {
               {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-[18px] bg-white/[0.07]" transition={{ type: "spring", damping: 30, stiffness: 380 }} />}
               <Icon className={clsx("relative size-[20px] transition", active ? "text-white" : "text-white/40")} strokeWidth={active ? 2.1 : 1.8} />
               <span className={clsx("relative text-[10px] font-medium transition", active ? "text-white" : "text-white/40")}>{label}</span>
-              {active && <motion.span layoutId="nav-glow" className="absolute -bottom-1.5 h-[3px] w-5 rounded-full bg-[linear-gradient(90deg,#8b5cf6,#38bdf8)]" />}
+              {active && <motion.span layoutId="nav-glow" className="absolute -bottom-1.5 h-[3px] w-5 rounded-full bg-[linear-gradient(90deg,var(--a1),var(--a2))]" />}
             </Link>
           );
         })}
@@ -182,7 +206,7 @@ export function AppShell({ children, publicOk = false, hideNav = false }: { chil
       <>
         <div className={clsx("mx-auto max-w-lg px-4", showNav ? "pb-32" : "pb-28")}>
           <Header />
-          <motion.main initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}>
+          <motion.main initial={{ opacity: 0, y: 14, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
             {children}
           </motion.main>
         </div>
@@ -192,7 +216,11 @@ export function AppShell({ children, publicOk = false, hideNav = false }: { chil
   }
   return (
     <>
-      <div className="ambient" aria-hidden />
+      <div className="ambient" aria-hidden>
+        <span className="blob b1" />
+        <span className="blob b2" />
+        <span className="blob b3" />
+      </div>
       <div className="relative z-10">{body}</div>
     </>
   );

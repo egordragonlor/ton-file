@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 
 /** Generic gold star glyph for Telegram Stars amounts. */
@@ -21,8 +24,35 @@ export function StarGlyph({ className }: { className?: string }) {
   );
 }
 
-export function Stars({ n, className, glyph = true, signed = false }: { n: number; className?: string; glyph?: boolean; signed?: boolean }) {
-  const v = Math.abs(n).toLocaleString("en-US").replace(/,/g, " ");
+/** Counts from the previous value to `target` (ease-out), for animated amounts. */
+export function useCountUp(target: number, enabled: boolean, ms = 900) {
+  const [v, setV] = useState(enabled ? 0 : target);
+  const from = useRef(enabled ? 0 : target);
+  useEffect(() => {
+    if (!enabled || (typeof document !== "undefined" && document.documentElement.dataset.motion === "off")) {
+      from.current = target;
+      setV(target);
+      return;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      setV(Math.round(a + (target - a) * e));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = target;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, enabled, ms]);
+  return v;
+}
+
+export function Stars({ n, className, glyph = true, signed = false, animate = false }: { n: number; className?: string; glyph?: boolean; signed?: boolean; animate?: boolean }) {
+  const shown = useCountUp(n, animate);
+  const v = Math.abs(shown).toLocaleString("en-US").replace(/,/g, " ");
   return (
     <span className={clsx("inline-flex items-center gap-1 tabular-nums", className)}>
       {glyph && <StarGlyph className="size-[0.95em]" />}

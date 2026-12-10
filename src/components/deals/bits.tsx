@@ -73,7 +73,7 @@ export function DealProgress({ status, revisionsUsed, compact = false }: { statu
     <div className="relative">
       <div className="absolute left-3 right-3 top-3 h-px bg-white/[0.08]" />
       <motion.div
-        className="absolute left-3 top-3 h-px bg-[linear-gradient(90deg,#8b5cf6,#38bdf8)]"
+        className="absolute left-3 top-3 h-px bg-[linear-gradient(90deg,var(--a1),var(--a2))]"
         initial={{ width: 0 }}
         animate={{ width: current <= 0 ? 0 : `calc(${(current / (labels.length - 1)) * 100}% - ${(current / (labels.length - 1)) * 24}px)` }}
         transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
@@ -89,8 +89,8 @@ export function DealProgress({ status, revisionsUsed, compact = false }: { statu
                 animate={{ scale: active ? 1 : 0.86 }}
                 className={clsx(
                   "relative grid size-6 place-items-center rounded-full border text-[10px] font-semibold",
-                  done && "border-transparent bg-[linear-gradient(135deg,#8b5cf6,#38bdf8)] text-white",
-                  active && "border-violet-300/60 bg-[#17171f] text-white shadow-[0_0_0_4px_rgba(139,92,246,0.18)]",
+                  done && "border-transparent bg-[linear-gradient(135deg,var(--a1),var(--a2))] text-white",
+                  active && "border-violet-300/60 bg-[#17171f] text-white shadow-[0_0_0_4px_color-mix(in_srgb,var(--a1)_18%,transparent)]",
                   !done && !active && "border-white/10 bg-[#111116] text-white/30",
                 )}
               >
@@ -108,7 +108,7 @@ export function DealProgress({ status, revisionsUsed, compact = false }: { statu
 
 export function StatTile({ label, value, sub, accent, icon }: { label: string; value: React.ReactNode; sub?: React.ReactNode; accent?: boolean; icon?: React.ReactNode }) {
   return (
-    <div className={clsx("relative overflow-hidden rounded-[20px] p-4", accent ? "gradient-border bg-[linear-gradient(160deg,rgba(139,92,246,0.16),rgba(56,189,248,0.05)_60%,rgba(23,23,31,0.9))]" : "card-solid")}>
+    <div className={clsx("relative overflow-hidden rounded-[20px] p-4", accent ? "gradient-border bg-[linear-gradient(160deg,color-mix(in_srgb,var(--a1)_16%,transparent),color-mix(in_srgb,var(--a2)_5%,transparent)_60%,rgba(23,23,31,0.9))]" : "card-solid")}>
       {accent && <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-violet-500/25 blur-3xl" />}
       <div className="relative flex items-center justify-between">
         <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#92929f]">{label}</p>

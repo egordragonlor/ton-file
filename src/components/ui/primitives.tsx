@@ -25,7 +25,7 @@ export const Button = forwardRef<
         size === "md" && "h-12 px-5 text-[15px]",
         size === "sm" && "h-9 px-3.5 text-sm rounded-xl",
         variant === "primary" &&
-          "sheen text-white bg-[linear-gradient(120deg,#8b5cf6_0%,#6d7cf8_50%,#38bdf8_100%)] shadow-[0_10px_34px_-10px_rgba(139,92,246,0.75),inset_0_1px_0_rgba(255,255,255,0.22)] hover:brightness-110",
+          "sheen text-[var(--on-accent)] bg-[linear-gradient(120deg,var(--a1)_0%,var(--a3)_50%,var(--a2)_100%)] bg-[length:200%_100%] [animation:btn-flow_6s_ease-in-out_infinite_alternate] shadow-[0_10px_34px_-10px_color-mix(in_srgb,var(--a1)_75%,transparent),inset_0_1px_0_rgba(255,255,255,0.22)] hover:brightness-110",
         variant === "secondary" && "border border-white/[0.08] bg-white/[0.045] text-white hover:bg-white/[0.07]",
         variant === "ghost" && "text-white/70 hover:text-white hover:bg-white/[0.04]",
         variant === "danger" && "bg-red-500/10 text-red-300 border border-red-500/20 hover:bg-red-500/15",

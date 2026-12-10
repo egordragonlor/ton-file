@@ -338,7 +338,7 @@ export function ProductEditor({ product, bundleProductIds = [], onChanged }: Pro
           >
             <div className="relative mb-3">
               <div className="absolute inset-0 rounded-2xl bg-violet-600/40 blur-xl" />
-              <div className="relative grid size-12 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7c3aed,#2563eb)]">
+              <div className="relative grid size-12 place-items-center rounded-2xl bg-[linear-gradient(135deg,var(--a1),var(--a2))]">
                 <UploadCloud className="size-6 text-white" />
               </div>
             </div>
@@ -384,7 +384,7 @@ export function ProductEditor({ product, bundleProductIds = [], onChanged }: Pro
                     </div>
                     {q.progress !== null && (
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                        <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#7c3aed,#3b82f6,#22d3ee)]" animate={{ width: `${q.progress * 100}%` }} />
+                        <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,var(--a1),#3b82f6,#22d3ee)]" animate={{ width: `${q.progress * 100}%` }} />
                       </div>
                     )}
                   </motion.div>

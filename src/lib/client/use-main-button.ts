@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { mainButton } from "./telegram";
+import { accentHex, accentInk } from "./appearance";
 
 /**
  * Drives Telegram's native MainButton (bottom bar) while the component is
@@ -30,7 +31,7 @@ export function useMainButton(opts: { text: string; onClick: () => void; visible
   useEffect(() => {
     const mb = mainButton();
     if (!mb) return;
-    mb.setParams({ text, color: "#8b5cf6", text_color: "#ffffff", is_active: enabled && !loading, is_visible: visible, has_shine_effect: enabled && !loading });
+    mb.setParams({ text, color: accentHex(), text_color: accentInk(), is_active: enabled && !loading, is_visible: visible, has_shine_effect: enabled && !loading });
     if (loading) mb.showProgress(false);
     else mb.hideProgress();
   }, [text, visible, loading, enabled]);

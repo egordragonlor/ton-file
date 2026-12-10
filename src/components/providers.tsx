@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { SessionProvider } from "@/lib/client/session";
 import { backButton, setupTelegramChrome } from "@/lib/client/telegram";
 import { ToastProvider } from "./ui/toast";
+import { AppearanceProvider } from "@/lib/client/appearance";
 
 const ROOT_PATHS = new Set(["/", "/deals", "/portfolio", "/wallet"]);
 
@@ -32,11 +33,13 @@ function TelegramChrome() {
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ToastProvider>
-      <SessionProvider>
-        <TelegramChrome />
-        {children}
-      </SessionProvider>
-    </ToastProvider>
+    <AppearanceProvider>
+      <ToastProvider>
+        <SessionProvider>
+          <TelegramChrome />
+          {children}
+        </SessionProvider>
+      </ToastProvider>
+    </AppearanceProvider>
   );
 }

@@ -82,7 +82,7 @@ function VersionCard({ v, deal, messages, isFinal, index }: { v: DealVersion; de
       <span
         className={clsx(
           "absolute left-0 top-4 grid size-[22px] place-items-center rounded-full border",
-          isFinal ? "border-transparent bg-[linear-gradient(135deg,#34d399,#38bdf8)]" : v.status === "submitted" ? "border-sky-300/50 bg-[#111116]" : "border-white/10 bg-[#111116]",
+          isFinal ? "border-transparent bg-[linear-gradient(135deg,#34d399,var(--a2))]" : v.status === "submitted" ? "border-sky-300/50 bg-[#111116]" : "border-white/10 bg-[#111116]",
         )}
       >
         {isFinal ? <CheckCircle2 className="size-3 text-black" /> : <span className={clsx("size-1.5 rounded-full", v.status === "submitted" ? "bg-sky-300" : "bg-white/30")} />}
@@ -172,7 +172,7 @@ function Conversation({ deal, onReload }: { deal: Deal; onReload: (d: Deal) => v
           return (
             <motion.div key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={clsx("flex gap-2", mine && "flex-row-reverse")}>
               <Avatar person={mine ? deal.freelancer : deal.client} size={28} />
-              <div className={clsx("max-w-[78%] rounded-[18px] px-3.5 py-2.5", mine ? "rounded-tr-md bg-[linear-gradient(135deg,rgba(139,92,246,0.28),rgba(56,189,248,0.16))]" : "rounded-tl-md border border-white/[0.06] bg-[#17171f]")}>
+              <div className={clsx("max-w-[78%] rounded-[18px] px-3.5 py-2.5", mine ? "rounded-tr-md bg-[linear-gradient(135deg,color-mix(in_srgb,var(--a1)_28%,transparent),color-mix(in_srgb,var(--a2)_16%,transparent))]" : "rounded-tl-md border border-white/[0.06] bg-[#17171f]")}>
                 {m.kind === "revision" && (
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200/80">
                     {d("act.round", { n: m.round ?? 1 })}{file ? ` · ${file.name}` : ""}
@@ -317,7 +317,7 @@ export default function DealWorkspace({ params }: { params: Promise<{ id: string
   return (
     <AppShell>
       {/* Header */}
-      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="gradient-border relative mt-3 overflow-hidden rounded-[26px] bg-[linear-gradient(150deg,rgba(139,92,246,0.18),rgba(17,17,22,0.96)_45%,rgba(56,189,248,0.08))] p-5">
+      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="gradient-border relative mt-3 overflow-hidden rounded-[26px] bg-[linear-gradient(150deg,color-mix(in_srgb,var(--a1)_18%,transparent),rgba(17,17,22,0.96)_45%,color-mix(in_srgb,var(--a2)_8%,transparent))] p-5">
         <div className="pointer-events-none absolute -right-20 -top-24 size-60 rounded-full bg-violet-500/20 blur-3xl" />
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -394,7 +394,7 @@ export default function DealWorkspace({ params }: { params: Promise<{ id: string
       {delivered.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-4 font-display text-[17px] font-semibold">{d("ws.versions")}</h2>
-          <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-[10px] before:top-4 before:w-px before:bg-[linear-gradient(to_bottom,rgba(139,92,246,0.5),rgba(255,255,255,0.05))]">
+          <ol className="relative space-y-4 before:absolute before:bottom-4 before:left-[10px] before:top-4 before:w-px before:bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--a1)_50%,transparent),rgba(255,255,255,0.05))]">
             {delivered.map((v, i) => <VersionCard key={v.id} v={v} deal={deal} messages={deal.messages} isFinal={v.id === finalId} index={i} />)}
           </ol>
         </section>

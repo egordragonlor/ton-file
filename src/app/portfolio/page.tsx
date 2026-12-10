@@ -42,7 +42,7 @@ export default function PortfolioPage() {
     <AppShell>
       {/* Profile hero */}
       <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative mt-3 overflow-hidden rounded-[28px] border border-white/[0.07]">
-        <div className="relative h-28 bg-[linear-gradient(120deg,#2a1b52,#141420_50%,#0c2233)]">
+        <div className="relative h-28 bg-[linear-gradient(120deg,color-mix(in_srgb,var(--a1)_38%,#141420),#141420_50%,color-mix(in_srgb,var(--a2)_24%,#0c0c12))]">
           <div className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(255,255,255,.4)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.4)_1px,transparent_1px)] [background-size:28px_28px]" />
           <div className="absolute -right-8 -top-10 size-40 rounded-full bg-violet-500/30 blur-3xl" />
         </div>
@@ -99,7 +99,7 @@ export default function PortfolioPage() {
         </div>
       ) : works.length === 0 ? (
         <div className="card-solid flex flex-col items-center rounded-[24px] px-6 py-10 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-[linear-gradient(135deg,rgba(139,92,246,.25),rgba(56,189,248,.15))]">
+          <span className="grid size-14 place-items-center rounded-2xl bg-[linear-gradient(135deg,color-mix(in_srgb,var(--a1)_25%,transparent),color-mix(in_srgb,var(--a2)_15%,transparent))]">
             <ImageIcon className="size-6 text-violet-200" />
           </span>
           <p className="mt-4 font-display text-lg font-semibold">{d("pf.empty")}</p>
