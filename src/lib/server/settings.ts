@@ -12,6 +12,9 @@ export interface PlatformSettings {
   moderation_required: boolean;
   sales_enabled: boolean;
   support_contact: string | null;
+  star_usd_rate: number;
+  ton_usd_fallback: number;
+  min_payout_stars: number;
   updated_at: string;
 }
 

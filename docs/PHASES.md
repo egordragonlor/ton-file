@@ -26,3 +26,6 @@
 - Endpoint guards: unauthenticated requests get 401, dev login gets 404 in production, and the webhook and scan callback reject requests without secrets.
 
 **Phase 10: deployment.** `.env.example`, README, docs/* and the bot and demo scripts.
+
+
+**Phase: 3.0 freelance deals.** Deal flow, client presentation page, watermarked previews, revision rounds, Stars checkout for deals, Wallet with TON Connect and payout requests, Portfolio, new navigation and design system. Tests: `tests/deals.test.ts` and `tests/deals.sql` pass, alongside the existing `tests/core.test.ts` and `tests/payments.sql`. `npm run build` passes.

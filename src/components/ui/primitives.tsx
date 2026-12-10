@@ -25,8 +25,8 @@ export const Button = forwardRef<
         size === "md" && "h-12 px-5 text-[15px]",
         size === "sm" && "h-9 px-3.5 text-sm rounded-xl",
         variant === "primary" &&
-          "text-white bg-[linear-gradient(135deg,#7c3aed_0%,#4f46e5_55%,#2563eb_100%)] shadow-[0_8px_30px_-8px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] hover:brightness-110",
-        variant === "secondary" && "glass text-white hover:bg-white/[0.06]",
+          "sheen text-white bg-[linear-gradient(120deg,#8b5cf6_0%,#6d7cf8_50%,#38bdf8_100%)] shadow-[0_10px_34px_-10px_rgba(139,92,246,0.75),inset_0_1px_0_rgba(255,255,255,0.22)] hover:brightness-110",
+        variant === "secondary" && "border border-white/[0.08] bg-white/[0.045] text-white hover:bg-white/[0.07]",
         variant === "ghost" && "text-white/70 hover:text-white hover:bg-white/[0.04]",
         variant === "danger" && "bg-red-500/10 text-red-300 border border-red-500/20 hover:bg-red-500/15",
         className,
@@ -40,7 +40,7 @@ export const Button = forwardRef<
 });
 
 export function Card({ className, glow, ...rest }: HTMLAttributes<HTMLDivElement> & { glow?: boolean }) {
-  return <div className={clsx("glass rounded-3xl", glow && "gradient-border", className)} {...rest} />;
+  return <div className={clsx("glass rounded-[22px]", glow && "gradient-border", className)} {...rest} />;
 }
 
 export function Badge({ tone = "neutral", children, className }: { tone?: "neutral" | "success" | "warn" | "danger" | "violet" | "blue"; children: ReactNode; className?: string }) {
@@ -67,7 +67,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     <input
       ref={ref}
       className={clsx(
-        "h-12 w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 text-white placeholder:text-white/25 outline-none transition focus:border-violet-500/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10",
+        "h-12 w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 text-white placeholder:text-white/25 outline-none transition focus:border-violet-400/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10",
         className,
       )}
       {...rest}
@@ -80,7 +80,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
     <textarea
       ref={ref}
       className={clsx(
-        "min-h-24 w-full resize-none rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-violet-500/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10",
+        "min-h-24 w-full resize-none rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-violet-400/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10",
         className,
       )}
       {...rest}
@@ -105,7 +105,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between px-1">
-      <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-white/40">{children}</h2>
+      <h2 className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#92929f]">{children}</h2>
       {action}
     </div>
   );

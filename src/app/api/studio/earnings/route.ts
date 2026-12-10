@@ -13,7 +13,7 @@ export const GET = handle(async (req: Request) => {
     supa.rpc("creator_balance", { p_creator: s.profileId }),
     supa
       .from("creator_earnings")
-      .select("id, type, amount_stars, available_at, note, created_at, order:orders(id, product:products(title))")
+      .select("id, type, amount_stars, available_at, note, created_at, order:orders(id, product:products(title), deal:deals(title))")
       .eq("creator_id", s.profileId)
       .order("created_at", { ascending: false })
       .limit(300),
@@ -24,8 +24,8 @@ export const GET = handle(async (req: Request) => {
     balance,
     holdDays: settings.hold_days,
     entries: (entries ?? []).map((e) => {
-      const o = e.order as unknown as { id: string; product: { title: string } | null } | null;
-      return { ...e, order: undefined, orderId: o?.id ?? null, title: o?.product?.title ?? null, pending: new Date(e.available_at) > new Date() };
+      const o = e.order as unknown as { id: string; product: { title: string } | null; deal: { title: string } | null } | null;
+      return { ...e, order: undefined, orderId: o?.id ?? null, title: o?.product?.title ?? o?.deal?.title ?? null, pending: new Date(e.available_at) > new Date() };
     }),
     settlements: settlements ?? [],
   });

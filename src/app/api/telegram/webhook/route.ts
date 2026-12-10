@@ -49,6 +49,11 @@ async function onCommand(chatId: number, from: TgUser, text: string) {
   switch (cmd) {
     case "/start": {
       const p = parseStartParam(arg);
+      if (p.deal) {
+        return send(chatId, "📁 A freelancer shared a project with you. Tap to review the delivery:", {
+          reply_markup: { inline_keyboard: [[{ text: "Open project", url: shareUrl({ deal: p.deal }) }]] },
+        });
+      }
       if (p.product || p.store) {
         // url buttons keep the startapp deep link (web_app buttons can't carry start_param)
         return send(chatId, p.product ? "Tap to view the product:" : "Tap to open the store:", {
@@ -57,7 +62,7 @@ async function onCommand(chatId: number, from: TgUser, text: string) {
       }
       return send(
         chatId,
-        `👋 <b>TON FILE</b> — every file can be a product.\n\nSell 3D assets, presets, templates, footage, code or anything digital for Telegram Stars. Buyers pay in one tap and get the file instantly.\n\n/terms — terms of sale\n/paysupport — help with a purchase`,
+        `👋 <b>TON FILE</b> — your private workspace for client work.\n\nCreate a deal, upload your work and send one link. Your client reviews watermarked previews, asks for revisions or approves and pays in Telegram Stars — and the originals unlock instantly.\n\n/terms — terms of sale\n/paysupport — help with a payment`,
         { reply_markup: openAppButton("Open TON FILE") },
       );
     }
@@ -103,7 +108,7 @@ async function onCommand(chatId: number, from: TgUser, text: string) {
       return send(chatId, `✅ Request <code>${ticket?.id.slice(0, 8)}</code> received${orderId ? " for your order" : ""}. We'll reply here within 48 hours.`);
     }
     case "/help":
-      return send(chatId, "Open the app with the button below. Sell: tap ＋, upload files, set a price in Stars, publish and share the link. Buy: open a product link and pay with Stars.", {
+      return send(chatId, "Open the app with the button below. Freelancers: tap ＋ New deal, upload your work, set a price and send the link to your client. Clients: open the link, review, request changes or approve & pay with Stars.", {
         reply_markup: openAppButton("Open TON FILE"),
       });
   }

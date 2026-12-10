@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 import { clsx } from "clsx";
 import { motion } from "motion/react";
-import { Compass, Library, Plus, LayoutDashboard, UserRound, Loader2, Send, AlertTriangle, Search } from "lucide-react";
+import { LayoutGrid, Briefcase, Sparkles, Wallet, Loader2, Send, AlertTriangle, Bell } from "lucide-react";
+import { useD } from "@/lib/client/i18n-deals";
+import { Avatar } from "./deals/bits";
 import { useSession } from "@/lib/client/session";
 import { useT } from "@/lib/client/i18n";
 import { haptic } from "@/lib/client/telegram";
@@ -13,15 +15,14 @@ import { Button, Card } from "./ui/primitives";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <div className={clsx("flex items-center gap-2", className)}>
-      <div className="relative grid size-8 place-items-center rounded-[10px] bg-[linear-gradient(135deg,#7c3aed,#2563eb)] shadow-[0_0_24px_-4px_rgba(124,58,237,0.8)]">
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden>
-          <path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z" stroke="white" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M14 3.5V8h4" stroke="white" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="m12.5 10.5 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2.1 1.1.4-2.3-1.7-1.6 2.3-.3 1.1-2.1Z" fill="white" />
+    <div className={clsx("flex items-center gap-2.5", className)}>
+      <div className="relative grid size-8 place-items-center overflow-hidden rounded-[10px] bg-[linear-gradient(135deg,#8b5cf6,#38bdf8)] shadow-[0_0_26px_-6px_rgba(139,92,246,0.9)]">
+        <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" aria-hidden>
+          <path d="M5 6.5h14L12 19 5 6.5Z" stroke="white" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M12 6.5V19" stroke="white" strokeWidth="1.9" />
         </svg>
       </div>
-      <span className="font-display text-[17px] font-semibold tracking-tight">
+      <span className="font-display text-[16px] font-semibold tracking-[0.04em]">
         TON <span className="gradient-text">FILE</span>
       </span>
     </div>
@@ -29,18 +30,26 @@ export function Logo({ className }: { className?: string }) {
 }
 
 function Header() {
-  const { config } = useSession();
+  const { config, me, status } = useSession();
+  const person = me ? { name: [me.first_name, me.last_name].filter(Boolean).join(" ") || me.username || "You", avatar_url: me.photo_url } : null;
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-1 flex items-center justify-between bg-black/70 px-4 py-3 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 -mx-4 mb-1 flex items-center justify-between bg-[#09090d]/75 px-4 py-3 backdrop-blur-xl">
       <Link href="/" aria-label="TON FILE home">
         <Logo />
       </Link>
       <div className="flex items-center gap-2">
         {config?.testEnv && <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">Test</span>}
         {config?.demo && <span className="rounded-full border border-sky-400/25 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">Demo</span>}
-        <Link href="/search" aria-label="Search" onClick={() => haptic.tap()} className="grid size-9 place-items-center rounded-full border border-white/10 bg-white/[0.04]">
-          <Search className="size-4 text-white/70" />
-        </Link>
+        {status === "ready" && (
+          <>
+            <Link href="/deals?f=review" aria-label="Notifications" onClick={() => haptic.tap()} className="grid size-9 place-items-center rounded-full border border-white/[0.08] bg-white/[0.04]">
+              <Bell className="size-4 text-white/70" />
+            </Link>
+            <Link href="/settings" aria-label="Profile and settings" onClick={() => haptic.tap()} className="rounded-full ring-1 ring-white/10 transition active:scale-95">
+              <Avatar person={person} size={34} />
+            </Link>
+          </>
+        )}
       </div>
     </header>
   );
@@ -48,32 +57,24 @@ function Header() {
 
 function BottomNav() {
   const pathname = usePathname();
-  const t = useT();
+  const d = useD();
   const NAV = [
-    { href: "/", label: t("nav.discover"), Icon: Compass, match: (p: string) => p === "/" || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/s/") },
-    { href: "/library", label: t("nav.library"), Icon: Library, match: (p: string) => p.startsWith("/library") || p.startsWith("/checkout") },
-    { href: "/studio/new", label: t("nav.sell"), Icon: Plus, primary: true, match: () => false },
-    { href: "/studio", label: t("nav.studio"), Icon: LayoutDashboard, match: (p: string) => p.startsWith("/studio") && p !== "/studio/new" },
-    { href: "/settings", label: t("nav.profile"), Icon: UserRound, match: (p: string) => p.startsWith("/settings") || p.startsWith("/admin") },
+    { href: "/", label: d("nav.overview"), Icon: LayoutGrid, match: (p: string) => p === "/" },
+    { href: "/deals", label: d("nav.deals"), Icon: Briefcase, match: (p: string) => p.startsWith("/deals") || p.startsWith("/d/") },
+    { href: "/portfolio", label: d("nav.portfolio"), Icon: Sparkles, match: (p: string) => p.startsWith("/portfolio") || p.startsWith("/studio") || p.startsWith("/explore") || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/s/") },
+    { href: "/wallet", label: d("nav.wallet"), Icon: Wallet, match: (p: string) => p.startsWith("/wallet") },
   ];
   return (
-    <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-black/85 backdrop-blur-2xl">
-      <div className="mx-auto grid max-w-lg grid-cols-5 px-2 pt-2">
-        {NAV.map(({ href, label, Icon, primary, match }) => {
+    <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 px-4">
+      <div className="mx-auto mb-1 grid max-w-md grid-cols-4 rounded-[24px] border border-white/[0.07] bg-[#111116]/85 p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
+        {NAV.map(({ href, label, Icon, match }) => {
           const active = match(pathname);
-          if (primary)
-            return (
-              <Link key={href} href={href} aria-label={label} onClick={() => haptic.tap()} className="flex flex-col items-center">
-                <span className="grid size-12 -translate-y-3 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7c3aed,#2563eb)] shadow-[0_10px_30px_-6px_rgba(99,102,241,0.8)] ring-4 ring-black">
-                  <Icon className="size-6 text-white" />
-                </span>
-              </Link>
-            );
           return (
-            <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => haptic.select()} className="relative flex flex-col items-center gap-1 py-1">
-              <Icon className={clsx("size-[22px] transition", active ? "text-white" : "text-white/35")} strokeWidth={active ? 2.2 : 1.8} />
-              <span className={clsx("text-[10px] font-medium transition", active ? "text-white" : "text-white/35")}>{label}</span>
-              {active && <motion.span layoutId="nav-dot" className="absolute -top-2 h-0.5 w-6 rounded-full bg-violet-400" />}
+            <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => haptic.select()} className="relative flex flex-col items-center gap-1 rounded-[18px] py-2">
+              {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-[18px] bg-white/[0.07]" transition={{ type: "spring", damping: 30, stiffness: 380 }} />}
+              <Icon className={clsx("relative size-[20px] transition", active ? "text-white" : "text-white/40")} strokeWidth={active ? 2.1 : 1.8} />
+              <span className={clsx("relative text-[10px] font-medium transition", active ? "text-white" : "text-white/40")}>{label}</span>
+              {active && <motion.span layoutId="nav-glow" className="absolute -bottom-1.5 h-[3px] w-5 rounded-full bg-[linear-gradient(90deg,#8b5cf6,#38bdf8)]" />}
             </Link>
           );
         })}
@@ -87,7 +88,7 @@ function Splash() {
     <div className="grid min-h-dvh place-items-center" aria-busy="true">
       <div className="flex flex-col items-center gap-5">
         <div className="relative">
-          <span className="absolute inset-0 animate-pulse-ring rounded-2xl bg-violet-600/40" />
+          <span className="absolute inset-0 animate-pulse-ring rounded-2xl bg-violet-500/40" />
           <Logo />
         </div>
         <Loader2 className="size-4 animate-spin text-white/30" />
@@ -201,8 +202,8 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return (
     <div className="mb-5 mt-3 flex items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-white/45">{subtitle}</p>}
+        <h1 className="font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.02em]">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-sm text-[#92929f]">{subtitle}</p>}
       </div>
       {action}
     </div>

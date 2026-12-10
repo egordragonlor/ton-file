@@ -1,13 +1,15 @@
 import { env } from "@/lib/server/env";
 import { handle, ok } from "@/lib/server/http";
 import { getSettings } from "@/lib/server/settings";
+import { getRates } from "@/lib/server/rates";
 import { db } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle(async () => {
-  const [s, { data: categories }] = await Promise.all([
+  const [s, rates, { data: categories }] = await Promise.all([
     getSettings(),
+    getRates(),
     db().from("categories").select("id, slug, name, icon").eq("is_active", true).order("sort"),
   ]);
   return ok({
@@ -25,6 +27,8 @@ export const GET = handle(async () => {
     moderationRequired: s.moderation_required,
     salesEnabled: s.sales_enabled,
     supportContact: s.support_contact,
+    minPayoutStars: s.min_payout_stars,
+    rates,
     categories: categories ?? [],
   });
 });

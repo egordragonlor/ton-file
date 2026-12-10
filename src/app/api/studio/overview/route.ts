@@ -15,7 +15,7 @@ export const GET = handle(async (req: Request) => {
     supa.from("products").select("id, status, views_count").eq("creator_id", s.profileId),
     supa
       .from("orders")
-      .select("id, status, amount_stars, creator_amount_stars, paid_at, refunded_at, created_at, product:products(title, slug), buyer:profiles!orders_buyer_id_fkey(username, first_name)")
+      .select("id, status, amount_stars, creator_amount_stars, paid_at, refunded_at, created_at, product:products(title, slug), deal:deals(title), buyer:profiles!orders_buyer_id_fkey(username, first_name)")
       .eq("creator_id", s.profileId)
       .in("status", ["paid", "refunded"])
       .order("created_at", { ascending: false })
@@ -49,7 +49,7 @@ export const GET = handle(async (req: Request) => {
     balance,
     daily: Object.entries(days).map(([date, v]) => ({ date, ...v })),
     activity: (orders ?? []).slice(0, 15).map((o) => {
-      const p = o.product as unknown as { title: string; slug: string } | null;
+      const p = (o.product ?? o.deal) as unknown as { title: string; slug?: string } | null;
       const b = o.buyer as unknown as { username: string | null; first_name: string | null } | null;
       return {
         id: o.id,

@@ -17,6 +17,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
     .select("id, status, amount_stars, expires_at, paid_at, refunded_at, invoice_link, created_at, product:products(id, slug, title, images:product_images(public_url, sort))")
     .eq("id", id)
     .eq("buyer_id", s.profileId)
+    .not("product_id", "is", null)
     .maybeSingle();
   if (!o) throw notFound("Order not found");
   const p = o.product as unknown as { id: string; slug: string; title: string; images: { public_url: string; sort: number }[] };

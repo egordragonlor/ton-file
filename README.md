@@ -1,6 +1,8 @@
 # TON FILE 2.0
 
-**Every file can be a product.**
+**Deals for freelancers and designers: share the work, collect revisions, get paid.**
+
+> **3.0:** TON FILE is now a deal-management Mini App. A freelancer creates a deal, uploads work and sends a link. The client reviews watermarked previews, requests revisions or approves and pays in Stars, and the originals unlock. Earnings can be withdrawn to a TON wallet. See [docs/DEALS.md](docs/DEALS.md). The marketplace below is still available at `/explore`.
 
 TON FILE is a Telegram Mini App for digital file commerce. Creators upload digital products, set a price in **Telegram Stars**, share a link and get sales. Buyers discover, pay and download without leaving Telegram.
 
@@ -25,6 +27,7 @@ Built for 3D artists, motion designers, video editors, graphic designers and dev
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion (Framer Motion) · Supabase (Postgres + Storage) · Telegram Mini Apps SDK + Bot API · Vercel.
 
 ## Documentation
+- [docs/DEALS.md](docs/DEALS.md): freelance deal flow (create → preview → revisions → approve & pay), wallet and TON payouts
 - [docs/PAYMENTS.md](docs/PAYMENTS.md): Stars flow, idempotency, refunds, creator economics
 - [docs/DATABASE.md](docs/DATABASE.md): schema, functions, RLS
 - [docs/SECURITY.md](docs/SECURITY.md): security checklist
@@ -71,6 +74,8 @@ scripts/setup-bot.mjs                  webhook, commands, menu button, descripti
 scripts/demo-seed.mjs                  labelled demo catalogue (+ --clean)
 tests/core.test.ts                     unit tests (initData, links, split, upload inspection)
 tests/payments.sql                     DB tests (idempotency, ledger, settlement, refunds)
+tests/deals.test.ts                    unit tests (deal links, price conversion, TON address, input)
+tests/deals.sql                        DB tests (deal payment state machine, payouts)
 src/app/
   page.tsx                Home / discovery
   search/                 Search & categories

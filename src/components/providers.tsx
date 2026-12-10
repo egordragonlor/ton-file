@@ -6,7 +6,7 @@ import { SessionProvider } from "@/lib/client/session";
 import { backButton, setupTelegramChrome } from "@/lib/client/telegram";
 import { ToastProvider } from "./ui/toast";
 
-const ROOT_PATHS = new Set(["/", "/library", "/studio", "/settings"]);
+const ROOT_PATHS = new Set(["/", "/deals", "/portfolio", "/wallet"]);
 
 function TelegramChrome() {
   const pathname = usePathname();

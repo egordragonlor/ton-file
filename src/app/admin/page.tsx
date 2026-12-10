@@ -160,7 +160,7 @@ function OrdersTab({ isAdmin }: { isAdmin: boolean }) {
           {data.orders.map((o) => (
             <div key={o.id} className="p-3.5 text-sm">
               <div className="flex items-center gap-2">
-                <p className="min-w-0 flex-1 truncate font-medium">{o.product?.title}</p>
+                <p className="min-w-0 flex-1 truncate font-medium">{o.product?.title ?? (o.deal ? `Deal · ${o.deal.title}` : "")}</p>
                 <Stars n={o.amount_stars} />
                 <OrderStatus status={o.status} />
               </div>
@@ -292,6 +292,50 @@ function UsersTab({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
+function PayoutRequests({ onDone }: { onDone: () => void }) {
+  const { locale } = useLocale();
+  const { data, reload } = useApi<{ requests: any[] }>("/api/admin/payouts");
+  const { busy, run } = useAction();
+  const [target, setTarget] = useState<any | null>(null);
+  const [reference, setReference] = useState("");
+  if (!data) return <Skeleton className="mb-3 h-24" />;
+  return (
+    <>
+      <p className="mb-2 px-1 text-[13px] font-medium uppercase tracking-[0.14em] text-white/40">TON payout requests</p>
+      <Card className="mb-6 divide-y divide-white/[0.05]">
+        {data.requests.length === 0 && <p className="p-4 text-sm text-white/40">No open requests</p>}
+        {data.requests.map((r) => (
+          <div key={r.id} className="p-3.5 text-sm">
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 truncate font-medium">{r.creator?.username ? `@${r.creator.username}` : r.creator?.telegram_id}</p>
+              <Stars n={r.amount_stars} />
+            </div>
+            <p className="mt-0.5 break-all font-mono text-[11px] text-white/45">{r.ton_address}</p>
+            <p className="text-xs text-white/35">{formatDate(r.created_at, locale)} · {r.status}</p>
+            {r.status === "requested" && (
+              <div className="mt-2 flex gap-2">
+                <Button size="sm" variant="secondary" onClick={() => { setTarget(r); setReference(""); }}>Mark paid</Button>
+                <Button size="sm" variant="danger" loading={busy === r.id + "rej"} onClick={() => run(r.id + "rej", () => api("/api/admin/payouts", { method: "POST", json: { id: r.id, action: "reject" } }), reload, "Rejected")}>Reject</Button>
+              </div>
+            )}
+          </div>
+        ))}
+      </Card>
+      <Sheet open={!!target} onClose={() => setTarget(null)} title="Complete TON payout">
+        <div className="space-y-3">
+          <p className="text-xs text-white/50">Send the TON equivalent of {target?.amount_stars} ⭐ to the address below, then paste the transaction hash. The settlement is booked in the ledger atomically.</p>
+          <p className="break-all rounded-xl bg-white/[0.04] p-3 font-mono text-xs">{target?.ton_address}</p>
+          <Field label="Transaction hash"><Input value={reference} onChange={(e) => setReference(e.target.value)} /></Field>
+          <Button className="w-full" disabled={!reference.trim()} loading={!!target && busy === target.id}
+            onClick={() => target && run(target.id, () => api("/api/admin/payouts", { method: "POST", json: { id: target.id, action: "complete", reference } }), () => { setTarget(null); reload(); onDone(); }, "Payout recorded")}>
+            Record payout
+          </Button>
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
 function CreatorsTab() {
   const { locale } = useLocale();
   const { data, reload } = useApi<{ creators: any[]; settlements: any[] }>("/api/admin/creators");
@@ -301,6 +345,7 @@ function CreatorsTab() {
   if (!data) return <Skeleton className="h-64" />;
   return (
     <>
+      <PayoutRequests onDone={reload} />
       <Card className="mb-3 p-3.5 text-xs leading-relaxed text-white/55">
         Telegram Stars can&apos;t be sent to users by bots. Withdraw the bot balance via Fragment (bot owner, after the hold period), pay creators off-platform under your agreement, then record each settlement here. Records are append-only and audited.
       </Card>
@@ -361,6 +406,9 @@ function SettingsTab() {
         <Field label="Min price ⭐"><Input {...num("min_price_stars")} /></Field>
         <Field label="Max price ⭐"><Input {...num("max_price_stars")} /></Field>
         <Field label="Files per product"><Input {...num("max_files_per_product")} /></Field>
+        <Field label="1 ⭐ in USD (payout value)"><Input {...num("star_usd_rate")} /></Field>
+        <Field label="TON/USD fallback"><Input {...num("ton_usd_fallback")} /></Field>
+        <Field label="Min payout ⭐"><Input {...num("min_payout_stars")} /></Field>
       </div>
       <Field label="Support contact"><Input value={f.support_contact ?? ""} onChange={(e) => setF({ ...f, support_contact: e.target.value })} /></Field>
       <div className="flex items-center justify-between"><span className="text-sm">Pre-moderation required</span><Toggle checked={f.moderation_required} onChange={(v) => setF({ ...f, moderation_required: v })} /></div>
@@ -371,6 +419,7 @@ function SettingsTab() {
           referral_share_bps: Math.round(Number(f.referral_pct) * 100),
           hold_days: Number(f.hold_days), max_file_size_mb: Number(f.max_file_size_mb), min_price_stars: Number(f.min_price_stars),
           max_price_stars: Number(f.max_price_stars), max_files_per_product: Number(f.max_files_per_product),
+          star_usd_rate: Number(f.star_usd_rate), ton_usd_fallback: Number(f.ton_usd_fallback), min_payout_stars: Number(f.min_payout_stars),
           moderation_required: f.moderation_required, sales_enabled: f.sales_enabled, support_contact: f.support_contact || null,
         } }), undefined, "Settings saved")}>
         Save settings

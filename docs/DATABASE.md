@@ -67,3 +67,11 @@ For defense in depth, `authenticated` (only reachable with a JWT carrying a `pro
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/payments.sql
 ```
+
+
+## Deals (migration `20261210100000_deals.sql`)
+Tables: `deals`, `deal_versions`, `deal_files`, `deal_messages`, `payout_wallets`, `payout_requests`. `orders.product_id` is now nullable, and an order targets exactly one product or one deal (`orders_one_target`). A deal can have at most one paid order.
+
+The migration replaces `record_successful_payment` and `record_refund` with versions that know about deals. It adds `request_payout` and `complete_payout`. Settings add `star_usd_rate`, `ton_usd_fallback` and `min_payout_stars`.
+
+Run `tests/deals.sql` the same way as `tests/payments.sql`. See [DEALS.md](DEALS.md).

@@ -6,8 +6,8 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TON FILE — every file can be a product",
-  description: "Digital file commerce inside Telegram. Sell 3D assets, presets, templates and more for Telegram Stars.",
+  title: "TON FILE — your private workspace for client work",
+  description: "Deliver work, collect revisions, get approved and paid — all through one secure link inside Telegram.",
   icons: { icon: "/icon-32.png", apple: "/icon-180.png" },
 };
 
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#000000",
+  themeColor: "#09090d",
   colorScheme: "dark",
 };
 

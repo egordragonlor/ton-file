@@ -77,7 +77,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         sessionStorage.setItem("tonfile.routed", startParam);
       } catch {}
       const p = parseStartParam(startParam);
-      if (p.product) router.replace(`/p/${p.product}`);
+      if (p.deal) router.replace(`/d/${p.deal}`);
+      else if (p.product) router.replace(`/p/${p.product}`);
       else if (p.store) router.replace(`/s/${p.store}`);
     },
     [router],

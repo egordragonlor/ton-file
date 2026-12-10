@@ -14,7 +14,7 @@ export const PRODUCT_SELECT = `
   creator:profiles!products_creator_id_fkey(id, username, first_name, last_name, photo_url,
     creator_profiles(handle, display_name, avatar_url, is_verified))`;
 
-export function shareUrl(params: { product?: string; store?: string; ref?: string }) {
+export function shareUrl(params: { product?: string; store?: string; ref?: string; deal?: string }) {
   return miniAppLink(env.botUsername(), env.appShortName(), buildStartParam(params));
 }
 

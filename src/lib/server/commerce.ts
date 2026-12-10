@@ -5,6 +5,7 @@ import { getSettings } from "./settings";
 import { badRequest, conflict, forbidden, HttpError, notFound, tooMany } from "./http";
 import { botApi, BotApiError, escapeHtml, notify } from "../telegram/bot";
 import { buildStartParam, miniAppLink } from "../shared/links";
+import { checkDealPreCheckout, notifyDealPaid } from "./deals";
 
 /** An unpaid order (and its invoice) is honoured for this long. */
 const ORDER_TTL_MS = 60 * 60 * 1000;
@@ -200,7 +201,7 @@ export async function checkPreCheckout(q: PreCheckoutQuery): Promise<{ ok: true 
   const supa = db();
   const { data: order } = await supa
     .from("orders")
-    .select("id, status, amount_stars, expires_at, buyer_id, product_id, buyer:profiles!orders_buyer_id_fkey(telegram_id, is_suspended), product:products(status, creator_id)")
+    .select("id, status, amount_stars, expires_at, buyer_id, product_id, deal_id, buyer:profiles!orders_buyer_id_fkey(telegram_id, is_suspended), product:products(status, creator_id)")
     .eq("id", q.invoice_payload)
     .maybeSingle();
   if (!order) return { ok: false, error: "Unknown order." };
@@ -212,6 +213,11 @@ export async function checkPreCheckout(q: PreCheckoutQuery): Promise<{ ok: true 
   if (!buyer || buyer.telegram_id !== q.from.id) return { ok: false, error: "This invoice belongs to another account." };
   if (buyer.is_suspended) return { ok: false, error: "Your account can't make purchases." };
   if (q.total_amount !== order.amount_stars) return { ok: false, error: "The price changed. Please reopen the product." };
+  if (order.deal_id) {
+    const settings = await getSettings();
+    if (!settings.sales_enabled) return { ok: false, error: "Payments are temporarily paused." };
+    return checkDealPreCheckout(order);
+  }
   if (!product || product.status !== "published") return { ok: false, error: "This product is no longer available." };
   const settings = await getSettings();
   if (!settings.sales_enabled) return { ok: false, error: "Sales are temporarily paused." };
@@ -281,6 +287,11 @@ export async function handleSuccessfulPayment(from: TgUser, sp: SuccessfulPaymen
   }
 
   // Paid → notify buyer and creator
+  const { data: kind } = await supa.from("orders").select("deal_id").eq("id", orderId).single();
+  if (kind?.deal_id) {
+    await notifyDealPaid(orderId);
+    return outcome;
+  }
   const { data: order } = await supa
     .from("orders")
     .select("id, amount_stars, creator_amount_stars, product:products(title, slug), creator:profiles!orders_creator_id_fkey(telegram_id, notify_sales)")
@@ -360,7 +371,7 @@ export async function refundOrder(orderId: string, adminId: string, reason: stri
     p_raw: {},
   });
   if (error) throw error;
-  await notify(buyer.telegram_id, `↩️ Your purchase of <b>${escapeHtml(product?.title ?? "a product")}</b> was refunded: ${order.amount_stars} ⭐ returned to your balance.`);
+  await notify(buyer.telegram_id, `↩️ Your purchase of <b>${escapeHtml(product?.title ?? "a deal")}</b> was refunded: ${order.amount_stars} ⭐ returned to your balance.`);
   return data as string;
 }
 

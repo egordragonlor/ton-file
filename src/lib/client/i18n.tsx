@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, type ReactNode } from "react";
 import type { Locale } from "./types";
 
 const en = {
-  "app.tagline": "Every file can be a product.",
+  "app.tagline": "Your private workspace for client work.",
   "nav.discover": "Discover",
   "nav.library": "Library",
   "nav.sell": "Sell",
@@ -35,7 +35,7 @@ const en = {
   "common.optional": "optional",
 
   "gate.openInTelegram": "Open in Telegram",
-  "gate.outsideTitle": "Sell digital products inside Telegram",
+  "gate.outsideTitle": "Deliver, revise, get paid — inside Telegram",
   "gate.outsideText": "TON FILE runs as a Telegram Mini App. Open it from the bot to continue.",
   "gate.devLogin": "Continue as test user (dev only)",
   "gate.setupTitle": "Finish setup",
@@ -257,7 +257,7 @@ export type TKey = keyof typeof en;
 type Dict = Record<TKey, string>;
 
 const ru: Dict = {
-  "app.tagline": "Любой файл может стать продуктом.",
+  "app.tagline": "Приватное пространство для работы с клиентами.",
   "nav.discover": "Витрина",
   "nav.library": "Покупки",
   "nav.sell": "Продать",
@@ -286,7 +286,7 @@ const ru: Dict = {
   "common.bundle": "Набор",
   "common.optional": "необязательно",
   "gate.openInTelegram": "Открыть в Telegram",
-  "gate.outsideTitle": "Продавайте цифровые продукты прямо в Telegram",
+  "gate.outsideTitle": "Сдавай работу, получай правки и оплату — в Telegram",
   "gate.outsideText": "TON FILE работает как мини-приложение Telegram. Откройте его через бота.",
   "gate.devLogin": "Войти как тестовый пользователь (dev)",
   "gate.setupTitle": "Завершите настройку",
@@ -492,7 +492,7 @@ const ru: Dict = {
 
 const uk: Dict = {
   ...ru,
-  "app.tagline": "Будь-який файл може стати продуктом.",
+  "app.tagline": "Приватний простір для роботи з клієнтами.",
   "nav.discover": "Вітрина",
   "nav.library": "Покупки",
   "nav.sell": "Продати",
@@ -520,7 +520,7 @@ const uk: Dict = {
   "common.bundle": "Набір",
   "common.optional": "необов'язково",
   "gate.openInTelegram": "Відкрити в Telegram",
-  "gate.outsideTitle": "Продавайте цифрові продукти прямо в Telegram",
+  "gate.outsideTitle": "Здавай роботу, отримуй правки й оплату — у Telegram",
   "gate.outsideText": "TON FILE працює як міні-застосунок Telegram. Відкрийте його через бота.",
   "gate.devLogin": "Увійти як тестовий користувач (dev)",
   "gate.setupTitle": "Завершіть налаштування",

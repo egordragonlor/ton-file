@@ -84,7 +84,103 @@ export interface PublicConfig {
   moderationRequired: boolean;
   salesEnabled: boolean;
   supportContact: string | null;
+  minPayoutStars: number;
+  rates: { starUsd: number; tonUsd: number; tonLive: boolean };
   categories: Category[];
+}
+
+export type DealStatus = "draft" | "in_review" | "revision_requested" | "paid" | "closed" | "cancelled";
+
+export interface Person {
+  id: string;
+  name: string;
+  username: string | null;
+  avatar_url: string | null;
+  handle: string | null;
+  is_verified: boolean;
+  bio: string | null;
+}
+
+export interface DealCardData {
+  id: string;
+  slug: string;
+  title: string;
+  status: DealStatus;
+  price_stars: number;
+  revisions_included: number;
+  revisions_used: number;
+  client: Person | null;
+  freelancer: Person | null;
+  thumbnail_url: string | null;
+  last_activity_at: string;
+  created_at: string;
+  paid_at: string | null;
+}
+
+export interface DealFile {
+  id: string;
+  version_id: string;
+  name: string;
+  extension: string;
+  mime_type: string;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  preview_kind: "none" | "image" | "video";
+  preview_url: string | null;
+  downloadable: boolean;
+  scan_status?: string;
+  scan_note?: string | null;
+  uploaded?: boolean;
+}
+
+export interface DealVersion {
+  id: string;
+  number: number;
+  note: string | null;
+  status: "draft" | "submitted" | "changes_requested" | "approved" | "superseded";
+  submitted_at: string | null;
+  created_at: string;
+  files: DealFile[];
+}
+
+export interface DealMessage {
+  id: string;
+  version_id: string | null;
+  file_id: string | null;
+  author_role: "client" | "freelancer" | "system";
+  kind: "revision" | "reply" | "event";
+  event: string | null;
+  round: number | null;
+  body: string | null;
+  created_at: string;
+}
+
+export interface Deal {
+  id: string;
+  slug: string;
+  viewer: "freelancer" | "client";
+  title: string;
+  description: string | null;
+  category: { slug: string; name: string; icon: string } | null;
+  price_stars: number;
+  price_input_amount: number | null;
+  price_input_currency: "XTR" | "USD" | "TON";
+  revisions_included: number;
+  revisions_used: number;
+  status: DealStatus;
+  client_username: string | null;
+  freelancer: Person | null;
+  client: Person | null;
+  share_url: string;
+  submitted_at: string | null;
+  paid_at: string | null;
+  closed_at: string | null;
+  last_activity_at: string;
+  created_at: string;
+  versions: DealVersion[];
+  messages: DealMessage[];
+  order: { id: string; status: string; amount_stars: number; invoice_link: string | null } | null;
 }
 
 export interface Balance {

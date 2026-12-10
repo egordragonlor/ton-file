@@ -24,6 +24,7 @@ export const GET = handle(async (req: Request) => {
     .from("orders")
     .select("id, status, amount_stars, created_at, paid_at, refunded_at, refund_reason, is_test_env, product:products(id, slug, title, is_bundle, images:product_images(public_url, sort))")
     .eq("buyer_id", s.profileId)
+    .not("product_id", "is", null)
     .neq("status", "created")
     .order("created_at", { ascending: false })
     .limit(200);
