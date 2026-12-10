@@ -5,7 +5,7 @@ import { getSettings } from "./settings";
 import { badRequest, conflict, forbidden, HttpError, notFound, tooMany } from "./http";
 import { botApi, BotApiError, escapeHtml, notify } from "../telegram/bot";
 import { buildStartParam, miniAppLink } from "../shared/links";
-import { checkDealPreCheckout, notifyDealPaid } from "./deals";
+import { checkTransferPreCheckout, notifyTransferPaid } from "./transfers";
 
 /** An unpaid order (and its invoice) is honoured for this long. */
 const ORDER_TTL_MS = 60 * 60 * 1000;
@@ -210,14 +210,15 @@ export async function checkPreCheckout(q: PreCheckoutQuery): Promise<{ ok: true 
 
   if (order.status !== "created") return { ok: false, error: "This order is already closed. Please start a new purchase." };
   if (new Date(order.expires_at).getTime() < Date.now()) return { ok: false, error: "This order expired. Please start a new purchase." };
-  if (!buyer || buyer.telegram_id !== q.from.id) return { ok: false, error: "This invoice belongs to another account." };
-  if (buyer.is_suspended) return { ok: false, error: "Your account can't make purchases." };
-  if (q.total_amount !== order.amount_stars) return { ok: false, error: "The price changed. Please reopen the product." };
+  if (q.total_amount !== order.amount_stars) return { ok: false, error: "The price changed. Please reopen the link." };
   if (order.deal_id) {
+    // transfers: whoever holds the link may pay; access follows the link, not an account
     const settings = await getSettings();
     if (!settings.sales_enabled) return { ok: false, error: "Payments are temporarily paused." };
-    return checkDealPreCheckout(order);
+    return checkTransferPreCheckout(order);
   }
+  if (!buyer || buyer.telegram_id !== q.from.id) return { ok: false, error: "This invoice belongs to another account." };
+  if (buyer.is_suspended) return { ok: false, error: "Your account can't make purchases." };
   if (!product || product.status !== "published") return { ok: false, error: "This product is no longer available." };
   const settings = await getSettings();
   if (!settings.sales_enabled) return { ok: false, error: "Sales are temporarily paused." };
@@ -289,7 +290,7 @@ export async function handleSuccessfulPayment(from: TgUser, sp: SuccessfulPaymen
   // Paid → notify buyer and creator
   const { data: kind } = await supa.from("orders").select("deal_id").eq("id", orderId).single();
   if (kind?.deal_id) {
-    await notifyDealPaid(orderId);
+    await notifyTransferPaid(orderId, from.id);
     return outcome;
   }
   const { data: order } = await supa
@@ -348,13 +349,15 @@ export async function refundOrder(orderId: string, adminId: string, reason: stri
   if (order.status !== "paid") throw conflict("not_refundable", `Order is ${order.status}`);
   const { data: charge } = await supa
     .from("payments")
-    .select("telegram_payment_charge_id")
+    .select("telegram_payment_charge_id, telegram_user_id")
     .eq("order_id", orderId)
     .eq("kind", "charge")
     .eq("outcome", "paid")
     .maybeSingle();
   if (!charge) throw conflict("no_charge", "No successful charge recorded for this order");
-  const buyer = order.buyer as unknown as { telegram_id: number };
+  // transfer payers may have no profile: refund the Telegram account that paid
+  const payerId = (order.buyer as unknown as { telegram_id: number } | null)?.telegram_id ?? Number(charge.telegram_user_id);
+  const buyer = { telegram_id: payerId };
   const product = order.product as unknown as { title: string } | null;
 
   try {
@@ -371,7 +374,7 @@ export async function refundOrder(orderId: string, adminId: string, reason: stri
     p_raw: {},
   });
   if (error) throw error;
-  await notify(buyer.telegram_id, `↩️ Your purchase of <b>${escapeHtml(product?.title ?? "a deal")}</b> was refunded: ${order.amount_stars} ⭐ returned to your balance.`);
+  await notify(buyer.telegram_id, `↩️ Your purchase of <b>${escapeHtml(product?.title ?? "a transfer")}</b> was refunded: ${order.amount_stars} ⭐ returned to your balance.`);
   return data as string;
 }
 

@@ -55,6 +55,18 @@ export const env = {
       SUPABASE_SERVICE_ROLE_KEY: read("SUPABASE_SERVICE_ROLE_KEY"),
     }),
 
+  /** Cloudflare R2 (S3 API) for large files. Optional: falls back to Supabase Storage. */
+  r2: () => {
+    const v = {
+      accountId: read("R2_ACCOUNT_ID"),
+      accessKeyId: read("R2_ACCESS_KEY_ID"),
+      secretAccessKey: read("R2_SECRET_ACCESS_KEY"),
+      bucket: read("R2_BUCKET"),
+    };
+    if (!v.accountId || !v.accessKeyId || !v.secretAccessKey || !v.bucket) return null;
+    return { accountId: v.accountId, accessKeyId: v.accessKeyId, secretAccessKey: v.secretAccessKey, bucket: v.bucket };
+  },
+
   /** Optional external malware scanner (see docs/SECURITY.md). */
   scanWebhook: () => ({ url: read("SCAN_WEBHOOK_URL"), secret: read("SCAN_WEBHOOK_SECRET") }),
 
@@ -83,6 +95,7 @@ export function configStatus() {
     warnings: [
       ...(env.adminTelegramIds().size ? [] : ["ADMIN_TELEGRAM_IDS not set: nobody can open the admin panel"]),
       ...(env.scanWebhook().url ? [] : ["SCAN_WEBHOOK_URL not set: uploads get built-in checks only"]),
+      ...(env.r2() ? [] : ["R2_* not set: files are stored in Supabase Storage (50 MB per file on the free plan)"]),
     ],
   };
 }

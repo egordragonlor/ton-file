@@ -27,7 +27,8 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
       return await fn(...args);
     } catch (e) {
       if (e instanceof HttpError) {
-        return NextResponse.json({ error: e.code, message: e.message }, { status: e.status });
+        const info = (e as HttpError & { info?: Record<string, unknown> }).info;
+        return NextResponse.json({ error: e.code, message: e.message, ...(info ? { info } : {}) }, { status: e.status });
       }
       if (e instanceof ZodError) {
         return NextResponse.json(

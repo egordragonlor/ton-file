@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 import { clsx } from "clsx";
 import { motion } from "motion/react";
-import { LayoutGrid, Briefcase, Sparkles, Wallet, Loader2, Send, AlertTriangle, Bell } from "lucide-react";
-import { useD } from "@/lib/client/i18n-deals";
+import { ArrowUpRight, Wallet, Loader2, Send, AlertTriangle, UserRound } from "lucide-react";
+import { useTr } from "@/lib/client/i18n-transfers";
 import { Avatar } from "./deals/bits";
 import { useSession } from "@/lib/client/session";
 import { useT } from "@/lib/client/i18n";
@@ -42,9 +42,6 @@ function Header() {
         {config?.demo && <span className="rounded-full border border-sky-400/25 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">Demo</span>}
         {status === "ready" && (
           <>
-            <Link href="/deals?f=review" aria-label="Notifications" onClick={() => haptic.tap()} className="grid size-9 place-items-center rounded-full border border-white/[0.08] bg-white/[0.04]">
-              <Bell className="size-4 text-white/70" />
-            </Link>
             <Link href="/settings" aria-label="Profile and settings" onClick={() => haptic.tap()} className="rounded-full ring-1 ring-white/10 transition active:scale-95">
               <Avatar person={person} size={34} />
             </Link>
@@ -57,16 +54,15 @@ function Header() {
 
 function BottomNav() {
   const pathname = usePathname();
-  const d = useD();
+  const tr = useTr();
   const NAV = [
-    { href: "/", label: d("nav.overview"), Icon: LayoutGrid, match: (p: string) => p === "/" },
-    { href: "/deals", label: d("nav.deals"), Icon: Briefcase, match: (p: string) => p.startsWith("/deals") || p.startsWith("/d/") },
-    { href: "/portfolio", label: d("nav.portfolio"), Icon: Sparkles, match: (p: string) => p.startsWith("/portfolio") || p.startsWith("/studio") || p.startsWith("/explore") || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/s/") },
-    { href: "/wallet", label: d("nav.wallet"), Icon: Wallet, match: (p: string) => p.startsWith("/wallet") },
+    { href: "/", label: tr("nav.transfers"), Icon: ArrowUpRight, match: (p: string) => p === "/" || p.startsWith("/transfers") || p.startsWith("/new") },
+    { href: "/wallet", label: tr("nav.earnings"), Icon: Wallet, match: (p: string) => p.startsWith("/wallet") },
+    { href: "/settings", label: tr("nav.profile"), Icon: UserRound, match: (p: string) => p.startsWith("/settings") || p.startsWith("/admin") },
   ];
   return (
     <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 px-4">
-      <div className="mx-auto mb-1 grid max-w-md grid-cols-4 rounded-[24px] border border-white/[0.07] bg-[#111116]/85 p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
+      <div className="mx-auto mb-1 grid max-w-xs grid-cols-3 rounded-[24px] border border-white/[0.07] bg-[#111116]/85 p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
         {NAV.map(({ href, label, Icon, match }) => {
           const active = match(pathname);
           return (
@@ -156,7 +152,7 @@ function NotConfigured() {
 }
 
 /**
- * Page frame. `publicOk` pages (catalog, product, store) render for visitors
+ * Page frame. `publicOk` pages render for visitors
  * without a Telegram session; everything else requires one.
  */
 export function AppShell({ children, publicOk = false, hideNav = false }: { children: ReactNode; publicOk?: boolean; hideNav?: boolean }) {

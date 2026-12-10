@@ -9,9 +9,10 @@ export const GET = handle(async (req: Request) => {
   const s = await requireRole(req, "moderator");
   const supa = db();
   const since = new Date(Date.now() - 14 * 86400_000).toISOString();
-  const [{ data: stats, error }, { data: recent }] = await Promise.all([
+  const [{ data: stats, error }, { data: recent }, { count: transfers }] = await Promise.all([
     supa.rpc("admin_stats"),
     supa.from("orders").select("paid_at, amount_stars, platform_fee_stars, referrer_amount_stars").eq("status", "paid").gt("paid_at", since),
+    supa.from("deals").select("id", { count: "exact", head: true }),
   ]);
   if (error) throw error;
   const days: Record<string, { gross: number; fees: number; orders: number }> = {};
@@ -24,5 +25,5 @@ export const GET = handle(async (req: Request) => {
       days[d].orders += 1;
     }
   }
-  return ok({ role: s.role, stats, testEnv: env.telegramTestEnv(), daily: Object.entries(days).map(([date, v]) => ({ date, ...v })) });
+  return ok({ role: s.role, stats: { ...(stats as Record<string, unknown>), transfers: transfers ?? 0 }, testEnv: env.telegramTestEnv(), daily: Object.entries(days).map(([date, v]) => ({ date, ...v })) });
 });
