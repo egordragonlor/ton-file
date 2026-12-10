@@ -3,7 +3,6 @@ import { env } from "@/lib/server/env";
 import { db } from "@/lib/server/supabase";
 import { botApi, escapeHtml } from "@/lib/telegram/bot";
 import { parseStartParam } from "@/lib/shared/links";
-import { shareUrl } from "@/lib/server/dto";
 import {
   checkPreCheckout,
   handleRefundedPayment,
@@ -50,26 +49,20 @@ async function onCommand(chatId: number, from: TgUser, text: string) {
     case "/start": {
       const p = parseStartParam(arg);
       if (p.deal) {
-        return send(chatId, "📁 A freelancer shared a project with you. Tap to review the delivery:", {
-          reply_markup: { inline_keyboard: [[{ text: "Open project", url: shareUrl({ deal: p.deal }) }]] },
-        });
-      }
-      if (p.product || p.store) {
-        // url buttons keep the startapp deep link (web_app buttons can't carry start_param)
-        return send(chatId, p.product ? "Tap to view the product:" : "Tap to open the store:", {
-          reply_markup: { inline_keyboard: [[{ text: p.product ? "View product" : "Open store", url: shareUrl(p) }]] },
+        return send(chatId, "📁 Someone sent you files. Tap to preview them:", {
+          reply_markup: { inline_keyboard: [[{ text: "Open files", web_app: { url: `${env.appUrl()}/t/${p.deal}` } }]] },
         });
       }
       return send(
         chatId,
-        `👋 <b>TON FILE</b> — your private workspace for client work.\n\nCreate a deal, upload your work and send one link. Your client reviews watermarked previews, asks for revisions or approves and pays in Telegram Stars — and the originals unlock instantly.\n\n/terms — terms of sale\n/paysupport — help with a payment`,
+        `👋 <b>TON FILE</b> — send big files to clients with one private link.\n\nUpload → get a link → send it. Your client previews and comments without an account, approves, pays in Telegram Stars if you set a price, and downloads the originals. You get a message here when they open, approve, pay or download.\n\n/terms — terms of sale\n/paysupport — help with a payment`,
         { reply_markup: openAppButton("Open TON FILE") },
       );
     }
     case "/terms":
       return send(
         chatId,
-        `<b>Terms of sale (summary)</b>\n• Digital products are sold by independent creators and paid in Telegram Stars.\n• Access is delivered instantly after Telegram confirms payment.\n• Refunds: if a file is broken, missing or not as described, use /paysupport within 14 days.\n• Prohibited content is removed and may be refunded.\n• Telegram support can't help with purchases made in this bot — use /paysupport.\n\nFull terms: ${env.appUrl()}/terms`,
+        `<b>Terms of sale (summary)</b>\n• Files are sent by independent creators; paid transfers are paid in Telegram Stars.\n• Access is delivered instantly after Telegram confirms payment.\n• Refunds: if a paid file is broken, missing or not as described, use /paysupport within 14 days.\n• Prohibited content is removed and paid transfers with it may be refunded.\n• Telegram support can't help with purchases made in this bot — use /paysupport.\n\nFull terms: ${env.appUrl()}/terms`,
       );
     case "/paysupport":
     case "/support": {

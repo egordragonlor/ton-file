@@ -10,16 +10,14 @@ import { Stars } from "@/components/ui/stars";
 import { Bars } from "@/components/ui/bars";
 import { Sheet } from "@/components/ui/sheet";
 import { OrderStatus, ProductStatus } from "@/components/ui/badges";
-import { ProductCover } from "@/components/product-card";
 import { useToast } from "@/components/ui/toast";
 import { useSession } from "@/lib/client/session";
 import { useApi } from "@/lib/client/use-api";
 import { useT, useLocale, formatDate } from "@/lib/client/i18n";
 import { api } from "@/lib/client/api";
 import { confirmDialog } from "@/lib/client/telegram";
-import type { Product } from "@/lib/client/types";
 
-type Tab = "overview" | "review" | "products" | "orders" | "payments" | "reports" | "users" | "creators" | "settings" | "audit";
+type Tab = "overview" | "orders" | "payments" | "reports" | "users" | "creators" | "settings" | "audit";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -51,10 +49,9 @@ function Overview() {
     ["Paid orders (24h)", `${s.orders_paid} (${s.orders_24h})`],
     ["Refunds", s.refunds],
     ["Users / creators", `${s.users} / ${s.creators}`],
-    ["Live products", s.products],
+    ["Transfers", s.transfers ?? 0],
     ["Owed to creators", <Stars key="o" n={s.owed_stars} />],
     ["Settled", <Stars key="s" n={s.settled_stars} />],
-    ["Awaiting review", s.pending_review],
     ["Open reports", s.open_reports],
     ["Payment issues", s.payment_issues],
   ];
@@ -72,70 +69,6 @@ function Overview() {
           </Card>
         ))}
       </div>
-    </>
-  );
-}
-
-function ProductsTab({ status }: { status?: string }) {
-  const { locale } = useLocale();
-  const { data, reload } = useApi<{ products: Product[] }>(`/api/admin/products${status ? `?status=${status}` : ""}`);
-  const { busy, run } = useAction();
-  const [removeTarget, setRemoveTarget] = useState<Product | null>(null);
-  const [reason, setReason] = useState("");
-  const act = (p: Product, action: string, r?: string) => run(p.id + action, () => api(`/api/admin/products/${p.id}`, { method: "PATCH", json: { action, reason: r } }), reload);
-  if (!data) return <Skeleton className="h-64" />;
-  if (!data.products.length) return <Card className="p-6 text-center text-sm text-white/40">Nothing here</Card>;
-  return (
-    <>
-      <div className="space-y-3">
-        {data.products.map((p) => {
-          const pending = p.files.some((f) => f.scan_status === "pending" && f.uploaded);
-          return (
-            <Card key={p.id} className="p-3.5">
-              <div className="flex gap-3">
-                <ProductCover p={p} className="size-16 shrink-0 rounded-xl" />
-                <div className="min-w-0 flex-1">
-                  <Link href={`/p/${p.slug}`} className="block truncate font-medium">{p.title}</Link>
-                  <p className="truncate text-xs text-white/40">{p.creator?.name} · {p.price_stars} ⭐ · {p.sales_count} sales · {formatDate(p.created_at, locale)}</p>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    <ProductStatus status={p.status} />
-                    {p.is_featured && <Badge tone="violet">Featured</Badge>}
-                    {pending && <Badge tone="warn">Scan pending</Badge>}
-                    {p.files.some((f) => f.scan_status === "rejected") && <Badge tone="danger">Rejected file</Badge>}
-                  </div>
-                  {p.files.length > 0 && <p className="mt-1.5 truncate text-[11px] text-white/35">{p.files.map((f) => `${f.name} (${f.scan_status})`).join(", ")}</p>}
-                </div>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {p.status === "pending_review" && (
-                  <>
-                    <Button size="sm" loading={busy === p.id + "approve"} icon={<Check className="size-3.5" />} onClick={() => act(p, "approve")}>Approve</Button>
-                    <Button size="sm" variant="secondary" loading={busy === p.id + "reject"} icon={<X className="size-3.5" />} onClick={() => act(p, "reject", "Please review the listing guidelines")}>Request changes</Button>
-                  </>
-                )}
-                {pending && <Button size="sm" variant="secondary" loading={busy === p.id + "approve_files"} icon={<ShieldCheck className="size-3.5" />} onClick={() => act(p, "approve_files")}>Clear scan</Button>}
-                {p.status === "published" && (
-                  <Button size="sm" variant="secondary" icon={<StarIcon className="size-3.5" />} loading={busy === p.id + "feature"} onClick={() => act(p, p.is_featured ? "unfeature" : "feature")}>
-                    {p.is_featured ? "Unfeature" : "Feature"}
-                  </Button>
-                )}
-                {p.status === "removed" ? (
-                  <Button size="sm" variant="secondary" icon={<RotateCcw className="size-3.5" />} loading={busy === p.id + "restore"} onClick={() => act(p, "restore")}>Restore</Button>
-                ) : (
-                  <Button size="sm" variant="danger" icon={<Ban className="size-3.5" />} onClick={() => { setRemoveTarget(p); setReason(""); }}>Remove</Button>
-                )}
-              </div>
-            </Card>
-          );
-        })}
-      </div>
-      <Sheet open={!!removeTarget} onClose={() => setRemoveTarget(null)} title="Remove product">
-        <p className="mb-3 text-sm text-white/55">Removing revokes access for everyone, including buyers. Consider refunding affected orders.</p>
-        <Textarea placeholder="Reason (shown to the creator)" value={reason} onChange={(e) => setReason(e.target.value)} />
-        <Button variant="danger" className="mt-3 w-full" disabled={reason.trim().length < 3} loading={!!removeTarget && busy === removeTarget.id + "remove"} onClick={() => removeTarget && act(removeTarget, "remove", reason).then(() => setRemoveTarget(null))}>
-          Remove product
-        </Button>
-      </Sheet>
     </>
   );
 }
@@ -463,8 +396,6 @@ export default function AdminPage() {
 
   const tabs: { value: Tab; label: string; admin?: boolean }[] = [
     { value: "overview", label: t("admin.overview") },
-    { value: "review", label: t("admin.review") },
-    { value: "products", label: t("admin.products") },
     { value: "reports", label: t("admin.reports") },
     { value: "orders", label: t("admin.orders") },
     { value: "payments", label: t("admin.payments"), admin: true },
@@ -479,8 +410,6 @@ export default function AdminPage() {
       <PageTitle title={t("admin.title")} subtitle={me ? `${me.role}` : undefined} />
       <Tabs id="admin" value={tab} onChange={setTab} tabs={tabs.filter((x) => !x.admin || isAdmin)} />
       {tab === "overview" && <Overview />}
-      {tab === "review" && <ProductsTab status="pending_review" />}
-      {tab === "products" && <ProductsTab />}
       {tab === "orders" && <OrdersTab isAdmin={!!isAdmin} />}
       {tab === "payments" && <PaymentsTab />}
       {tab === "reports" && <ReportsTab />}

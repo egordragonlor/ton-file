@@ -18,6 +18,7 @@ import { useApi } from "@/lib/client/use-api";
 import { useSession } from "@/lib/client/session";
 import { useLocale } from "@/lib/client/i18n";
 import { useAgo, useD } from "@/lib/client/i18n-deals";
+import { useTr } from "@/lib/client/i18n-transfers";
 import { api } from "@/lib/client/api";
 import { copyText, shortAddress } from "@/lib/client/format";
 import { confirmDialog, haptic } from "@/lib/client/telegram";
@@ -38,6 +39,7 @@ interface WalletData {
 
 export default function WalletPage() {
   const d = useD();
+  const tr = useTr();
   const ago = useAgo();
   const toast = useToast();
   const m = useMoney();
@@ -152,9 +154,9 @@ export default function WalletPage() {
           >
             {d("w.withdraw")}
           </Button>
-          <Link href="/deals">
+          <Link href="/new">
             <Button variant="secondary" className="w-full whitespace-nowrap px-3" icon={<ArrowDownLeft className="size-4" />}>
-              {d("nav.deals")}
+              {tr("home.new")}
             </Button>
           </Link>
         </div>
@@ -263,7 +265,7 @@ export default function WalletPage() {
                     </>
                   );
                   return e.deal_id ? (
-                    <Link key={e.id} href={`/deals/${e.deal_id}`} className="flex items-center gap-3 px-4 py-3">
+                    <Link key={e.id} href={`/transfers/${e.deal_id}`} className="flex items-center gap-3 px-4 py-3">
                       {row}
                     </Link>
                   ) : (

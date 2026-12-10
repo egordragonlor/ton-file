@@ -23,6 +23,19 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
+      {
+        // private transfer links must never be indexed
+        source: "/t/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      { source: "/d/:slug", destination: "/t/:slug", permanent: false },
+      { source: "/deals", destination: "/", permanent: false },
+      { source: "/deals/new", destination: "/new", permanent: false },
+      { source: "/deals/:id", destination: "/transfers/:id", permanent: false },
     ];
   },
 };
