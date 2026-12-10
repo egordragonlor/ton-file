@@ -49,6 +49,44 @@ export interface Product {
   created_at: string;
   revenue_stars?: number;
   removed_reason?: string | null;
+  kind?: "listing" | "delivery";
+  previews?: ProductFile[];
+  delivery_expires_at?: string | null;
+  client_contact?: string | null;
+}
+
+export type DeliveryStatus = "draft" | "processing" | "awaiting_payment" | "paid" | "delivered" | "expired" | "archived";
+export type PaymentStatus = "unpaid" | "paid" | "refunded";
+
+export interface Delivery extends Product {
+  delivery_status: DeliveryStatus;
+  payment_status: PaymentStatus;
+  paid_at: string | null;
+  paid_by: string | null;
+}
+
+export interface DeliveryStats {
+  deliveries: number;
+  earnings_net: number;
+  pending_count: number;
+  pending_stars: number;
+  storage_bytes: number;
+  max_file_mb: number;
+}
+
+export interface Transaction {
+  id: string;
+  status: "paid" | "refunded" | "created";
+  amount_stars: number;
+  net_stars: number;
+  fee_stars: number;
+  created_at: string;
+  paid_at: string | null;
+  refunded_at: string | null;
+  is_test_env: boolean;
+  charge_id: string | null;
+  product: { id: string; slug: string; title: string; kind: string } | null;
+  buyer: string | null;
 }
 
 export interface Me {

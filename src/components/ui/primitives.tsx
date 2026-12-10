@@ -20,13 +20,13 @@ export const Button = forwardRef<
         onClick?.(e);
       }}
       className={clsx(
-        "relative inline-flex items-center justify-center gap-2 rounded-2xl font-medium transition-all duration-200 active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 select-none",
+        "relative inline-flex items-center justify-center gap-2 rounded-[14px] font-medium tracking-[-0.01em] transition-[transform,filter,background-color,box-shadow] duration-200 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 select-none",
         size === "lg" && "h-14 px-6 text-[15px]",
         size === "md" && "h-12 px-5 text-[15px]",
-        size === "sm" && "h-9 px-3.5 text-sm rounded-xl",
+        size === "sm" && "h-9 px-3.5 text-sm rounded-[11px]",
         variant === "primary" &&
-          "text-white bg-[linear-gradient(135deg,#7c3aed_0%,#4f46e5_55%,#2563eb_100%)] shadow-[0_8px_30px_-8px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] hover:brightness-110",
-        variant === "secondary" && "glass text-white hover:bg-white/[0.06]",
+          "text-white bg-[linear-gradient(135deg,#9b72f8_0%,#8b5cf6_45%,#6d6af5_100%)] shadow-[0_10px_32px_-12px_rgba(139,92,246,0.9),inset_0_1px_0_rgba(255,255,255,0.22)] hover:brightness-110 hover:shadow-[0_12px_40px_-10px_rgba(139,92,246,1),inset_0_1px_0_rgba(255,255,255,0.22)]",
+        variant === "secondary" && "border border-white/[0.08] bg-white/[0.04] text-white hover:bg-white/[0.07] hover:border-white/[0.12]",
         variant === "ghost" && "text-white/70 hover:text-white hover:bg-white/[0.04]",
         variant === "danger" && "bg-red-500/10 text-red-300 border border-red-500/20 hover:bg-red-500/15",
         className,
@@ -40,7 +40,7 @@ export const Button = forwardRef<
 });
 
 export function Card({ className, glow, ...rest }: HTMLAttributes<HTMLDivElement> & { glow?: boolean }) {
-  return <div className={clsx("glass rounded-3xl", glow && "gradient-border", className)} {...rest} />;
+  return <div className={clsx("panel rounded-[20px]", glow && "gradient-border", className)} {...rest} />;
 }
 
 export function Badge({ tone = "neutral", children, className }: { tone?: "neutral" | "success" | "warn" | "danger" | "violet" | "blue"; children: ReactNode; className?: string }) {
@@ -67,7 +67,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     <input
       ref={ref}
       className={clsx(
-        "h-12 w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 text-white placeholder:text-white/25 outline-none transition focus:border-violet-500/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10",
+        "h-12 w-full rounded-[14px] border border-white/[0.08] bg-[#101017] px-4 text-white placeholder:text-white/25 outline-none transition focus:border-violet-500/60 focus:ring-4 focus:ring-violet-500/10",
         className,
       )}
       {...rest}
@@ -80,7 +80,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
     <textarea
       ref={ref}
       className={clsx(
-        "min-h-24 w-full resize-none rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-violet-500/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10",
+        "min-h-24 w-full resize-none rounded-[14px] border border-white/[0.08] bg-[#101017] px-4 py-3 text-white placeholder:text-white/25 outline-none transition focus:border-violet-500/60 focus:ring-4 focus:ring-violet-500/10",
         className,
       )}
       {...rest}
@@ -91,7 +91,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="block space-y-2">
-      <span className="text-[13px] font-medium text-white/60">{label}</span>
+      <span className="text-[13px] font-medium text-[#858596]">{label}</span>
       {children}
       {hint && <span className="block text-xs text-white/35">{hint}</span>}
     </label>
@@ -105,7 +105,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between px-1">
-      <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-white/40">{children}</h2>
+      <h2 className="hud-label">{children}</h2>
       {action}
     </div>
   );
@@ -114,7 +114,11 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 export function Empty({ icon, title, text, action }: { icon: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
     <Card className="flex flex-col items-center px-6 py-10 text-center">
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-white/[0.04] text-white/40">{icon}</div>
+      <div className="relative mb-5 grid size-16 place-items-center">
+        <span className="absolute inset-0 rounded-full border border-dashed border-violet-400/25 animate-spin-slow" />
+        <span className="absolute inset-2 rounded-full bg-violet-500/10 blur-md" />
+        <span className="relative text-violet-200/80">{icon}</span>
+      </div>
       <p className="font-display text-lg font-medium">{title}</p>
       {text && <p className="mt-1 max-w-64 text-sm text-white/45">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -135,7 +139,7 @@ export function Toggle({ checked, onChange, disabled }: { checked: boolean; onCh
       }}
       className={clsx(
         "relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 disabled:opacity-40",
-        checked ? "bg-violet-600" : "bg-white/10",
+        checked ? "bg-[#8b5cf6]" : "bg-white/10",
       )}
     >
       <span className={clsx("absolute top-1 size-5 rounded-full bg-white shadow transition-all duration-200", checked ? "left-6" : "left-1")} />

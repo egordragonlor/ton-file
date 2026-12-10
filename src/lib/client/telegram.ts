@@ -129,10 +129,10 @@ export function setupTelegramChrome() {
   w.ready();
   w.expand();
   if (atLeast("6.1")) {
-    w.setHeaderColor("#000000");
-    w.setBackgroundColor("#000000");
+    w.setHeaderColor("#08080d");
+    w.setBackgroundColor("#08080d");
   }
-  if (atLeast("7.10")) w.setBottomBarColor?.("#000000");
+  if (atLeast("7.10")) w.setBottomBarColor?.("#08080d");
   if (atLeast("7.7")) w.disableVerticalSwipes?.();
 }
 

@@ -31,6 +31,13 @@ export async function signedDownloadUrl(path: string, fileName: string, ttl = DO
   return data.signedUrl;
 }
 
+/** Short-lived signed GET for inline viewing (preview streaming). No download disposition. */
+export async function signedViewUrl(path: string, ttl = 1800) {
+  const { data, error } = await db().storage.from(FILES_BUCKET).createSignedUrl(path, ttl);
+  if (error || !data) throw new Error(`Signed URL failed: ${error?.message}`);
+  return data.signedUrl;
+}
+
 /** First bytes of a private object for magic-number sniffing (Range request on a 60s signed URL). */
 export async function readHead(path: string, bytes = 4100): Promise<Uint8Array> {
   const { data, error } = await db().storage.from(FILES_BUCKET).createSignedUrl(path, 60);

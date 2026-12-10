@@ -16,7 +16,7 @@ export const GET = handle(async (req: Request) => {
   const url = new URL(req.url);
   const supa = db();
   const base = () => {
-    let q = supa.from("products").select(PRODUCT_SELECT).eq("status", "published");
+    let q = supa.from("products").select(PRODUCT_SELECT).eq("status", "published").eq("kind", "listing");
     if (!env.demoMode()) q = q.eq("is_demo", false);
     return q;
   };

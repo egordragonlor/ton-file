@@ -28,8 +28,9 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
     return ok({ product: productDto(data, { owner: true }) });
   }
 
-  const files = (p.files ?? []) as { uploaded_at: string | null; scan_status: string }[];
-  if (files.some((f) => f.uploaded_at && f.scan_status === "pending")) throw badRequest("scan_pending", "Files are still being checked");
+  const all = (p.files ?? []) as { uploaded_at: string | null; scan_status: string; role?: string }[];
+  const files = all.filter((f) => (f.role ?? "original") === "original");
+  if (all.some((f) => f.uploaded_at && f.scan_status === "pending")) throw badRequest("scan_pending", "Files are still being checked");
   if (p.is_bundle) {
     const { count } = await supa.from("bundle_items").select("product_id", { count: "exact", head: true }).eq("bundle_id", id);
     if ((count ?? 0) < 2) throw badRequest("bundle_empty", "Add at least 2 products to the bundle");

@@ -8,13 +8,14 @@ import { buildStartParam, miniAppLink } from "../shared/links";
 export const PRODUCT_SELECT = `
   id, slug, title, description, price_stars, status, is_bundle, is_featured, is_demo,
   sales_count, views_count, revenue_stars, removed_reason, published_at, created_at, updated_at, creator_id,
+  kind, client_contact, delivery_expires_at,
   category:categories(slug, name, icon),
   images:product_images(id, public_url, sort),
-  files:product_files(id, original_name, extension, mime_type, size_bytes, scan_status, scan_note, uploaded_at),
+  files:product_files(id, original_name, extension, mime_type, size_bytes, scan_status, scan_note, uploaded_at, role),
   creator:profiles!products_creator_id_fkey(id, username, first_name, last_name, photo_url,
     creator_profiles(handle, display_name, avatar_url, is_verified))`;
 
-export function shareUrl(params: { product?: string; store?: string; ref?: string }) {
+export function shareUrl(params: { product?: string; store?: string; ref?: string; delivery?: string }) {
   return miniAppLink(env.botUsername(), env.appShortName(), buildStartParam(params));
 }
 
@@ -37,7 +38,12 @@ export function creatorDto(c: any) {
 export function productDto(p: any, opts: { owner?: boolean; ref?: string | null } = {}) {
   const images = [...(p.images ?? [])].sort((a, b) => a.sort - b.sort);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const files = (p.files ?? []).filter((f: any) => opts.owner || (f.uploaded_at && f.scan_status === "clean"));
+  const visible = (p.files ?? []).filter((f: any) => opts.owner || (f.uploaded_at && f.scan_status === "clean"));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const files = visible.filter((f: any) => (f.role ?? "original") === "original");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const previews = visible.filter((f: any) => f.role === "preview");
+  const kind = (p.kind as "listing" | "delivery" | undefined) ?? "listing";
   return {
     id: p.id as string,
     slug: p.slug as string,
@@ -61,12 +67,24 @@ export function productDto(p: any, opts: { owner?: boolean; ref?: string | null 
       size_bytes: Number(f.size_bytes),
       ...(opts.owner ? { scan_status: f.scan_status as string, scan_note: f.scan_note as string | null, uploaded: !!f.uploaded_at } : {}),
     })),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    previews: previews.map((f: any) => ({
+      id: f.id as string,
+      name: f.original_name as string,
+      extension: f.extension as string,
+      size_bytes: Number(f.size_bytes),
+      ...(opts.owner ? { scan_status: f.scan_status as string, scan_note: f.scan_note as string | null, uploaded: !!f.uploaded_at } : {}),
+    })),
     total_size: files.reduce((a: number, f: { size_bytes: number }) => a + Number(f.size_bytes), 0),
     creator: creatorDto(p.creator),
-    share_url: shareUrl({ product: p.slug, ref: opts.ref ?? undefined }),
+    kind,
+    delivery_expires_at: (p.delivery_expires_at as string | null) ?? null,
+    share_url: kind === "delivery" ? shareUrl({ delivery: p.slug }) : shareUrl({ product: p.slug, ref: opts.ref ?? undefined }),
     published_at: (p.published_at as string | null) ?? null,
     created_at: p.created_at as string,
-    ...(opts.owner ? { revenue_stars: Number(p.revenue_stars ?? 0), removed_reason: (p.removed_reason as string | null) ?? null } : {}),
+    ...(opts.owner
+      ? { revenue_stars: Number(p.revenue_stars ?? 0), removed_reason: (p.removed_reason as string | null) ?? null, client_contact: (p.client_contact as string | null) ?? null }
+      : {}),
   };
 }
 export type ProductDto = ReturnType<typeof productDto>;

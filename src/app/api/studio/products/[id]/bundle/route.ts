@@ -18,8 +18,8 @@ export const PUT = handle(async (req: Request, ctx: { params: Promise<{ id: stri
   const ids = [...new Set(productIds)].filter((x) => x !== id);
   const supa = db();
   if (ids.length) {
-    const { data: rows } = await supa.from("products").select("id, creator_id, is_bundle, status").in("id", ids);
-    if ((rows ?? []).length !== ids.length || rows!.some((r) => r.creator_id !== s.profileId || r.is_bundle || r.status === "removed"))
+    const { data: rows } = await supa.from("products").select("id, creator_id, is_bundle, status, kind").in("id", ids);
+    if ((rows ?? []).length !== ids.length || rows!.some((r) => r.creator_id !== s.profileId || r.is_bundle || r.kind === "delivery" || r.status === "removed"))
       throw badRequest("invalid_items", "Bundles can only contain your own single products");
   }
   await supa.from("bundle_items").delete().eq("bundle_id", id);

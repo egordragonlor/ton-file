@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { clsx } from "clsx";
-import { ChevronRight, Bell, Globe, Gift, Copy, Share2, Shield, FileText, LayoutDashboard, LifeBuoy, Store, ShoppingBag } from "lucide-react";
+import { ChevronRight, Bell, Globe, Gift, Copy, Share2, Shield, FileText, LayoutDashboard, LifeBuoy, Store, ShoppingBag, Compass, Boxes, BookOpenText, PackageOpen } from "lucide-react";
 import { AppShell, PageTitle } from "@/components/shell";
 import { Badge, Button, Card, SectionTitle, Toggle } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
@@ -16,7 +16,7 @@ import type { Locale, Me } from "@/lib/client/types";
 function Row({ icon, label, value, href, onClick, children }: { icon: React.ReactNode; label: string; value?: React.ReactNode; href?: string; onClick?: () => void; children?: React.ReactNode }) {
   const inner = (
     <div className="flex items-center gap-3 p-4">
-      <div className="grid size-9 place-items-center rounded-xl bg-white/[0.04] text-white/60">{icon}</div>
+      <div className="grid size-9 place-items-center rounded-[11px] border border-white/[0.06] bg-[#101017] text-[#a78bfa]">{icon}</div>
       <span className="flex-1 text-[15px]">{label}</span>
       {value && <span className="text-sm text-white/40">{value}</span>}
       {children}
@@ -53,8 +53,9 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <PageTitle title={t("settings.title")} />
-      <Card className="mb-6 flex items-center gap-4 p-4">
-        <div className="grid size-14 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#7c3aed,#2563eb)] text-xl font-semibold">
+      <Card glow className="hud relative mb-6 flex items-center gap-4 overflow-hidden p-4">
+        <span className="pointer-events-none absolute -left-10 -top-16 size-40 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="relative grid size-14 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#8b5cf6,#38bdf8)] text-xl font-semibold ring-2 ring-white/10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {me?.photo_url ? <img src={me.photo_url} alt="" className="size-full object-cover" /> : (name || "?")[0]}
         </div>
@@ -73,7 +74,7 @@ export default function SettingsPage() {
             role="radio"
             aria-checked={locale === l.value}
             onClick={() => { haptic.select(); setLocale(l.value); }}
-            className={clsx("rounded-2xl py-2.5 text-sm transition", locale === l.value ? "bg-white/[0.1] text-white" : "text-white/50")}
+            className={clsx("rounded-[14px] py-2.5 text-sm transition", locale === l.value ? "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(167,139,250,0.35)]" : "text-white/50")}
           >
             <Globe className="mx-auto mb-1 size-4 opacity-60" />
             {l.label}
@@ -83,9 +84,17 @@ export default function SettingsPage() {
 
       <SectionTitle>{t("settings.account")}</SectionTitle>
       <Card className="mb-6 divide-y divide-white/[0.05]">
-        <Row icon={<Store className="size-4" />} label={t("settings.myStore")} value={me?.creator ? `@${me.creator.handle}` : undefined} href="/studio/store" />
-        <Row icon={<ShoppingBag className="size-4" />} label={t("library.history")} href="/library" />
+        <Row icon={<PackageOpen className="size-4" />} label={t("nav.deliveries")} href="/deliveries" />
+        <Row icon={<BookOpenText className="size-4" />} label={t("tx.ledger")} href="/studio/earnings" />
+        <Row icon={<ShoppingBag className="size-4" />} label={t("settings.purchases")} href="/library" />
         {me && me.role !== "user" && <Row icon={<LayoutDashboard className="size-4" />} label={t("settings.admin")} href="/admin" />}
+      </Card>
+
+      <SectionTitle>{t("settings.creatorTools")}</SectionTitle>
+      <Card className="mb-6 divide-y divide-white/[0.05]">
+        <Row icon={<Compass className="size-4" />} label={t("settings.marketplace")} href="/discover" />
+        <Row icon={<Boxes className="size-4" />} label={t("settings.sellListings")} href="/studio" />
+        <Row icon={<Store className="size-4" />} label={t("settings.myStore")} value={me?.creator ? `@${me.creator.handle}` : undefined} href="/studio/store" />
       </Card>
 
       <SectionTitle>{t("settings.notifications")}</SectionTitle>
@@ -101,7 +110,7 @@ export default function SettingsPage() {
       <SectionTitle>{t("settings.referrals")}</SectionTitle>
       <Card glow className="mb-6 p-5">
         <div className="flex items-start gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-600/20"><Gift className="size-5 text-violet-300" /></div>
+          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-500/15"><Gift className="size-5 text-[#a78bfa]" /></div>
           <p className="text-sm text-white/55">{t("settings.referralsText", { pct: ((config?.referralShareBps ?? 0) / 100).toFixed(0) })}</p>
         </div>
         {me && (
@@ -121,7 +130,7 @@ export default function SettingsPage() {
         <Row icon={<FileText className="size-4" />} label={t("settings.terms")} href="/terms" />
         <Row icon={<Shield className="size-4" />} label={t("settings.privacy")} href="/privacy" />
       </Card>
-      <p className="text-center text-xs text-white/25">TON FILE 2.0 · {t("app.tagline")}</p>
+      <p className="text-center text-xs text-white/25">TON FILE 2.1 · {t("app.tagline")}</p>
     </AppShell>
   );
 }

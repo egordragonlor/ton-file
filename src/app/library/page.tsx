@@ -31,7 +31,7 @@ export default function LibraryPage() {
         lib.loading ? (
           <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20" />)}</div>
         ) : !lib.data?.items.length ? (
-          <Empty icon={<Library className="size-6" />} title={t("library.empty")} text={t("library.emptyText")} action={<Link href="/"><Button>{t("library.browse")}</Button></Link>} />
+          <Empty icon={<Library className="size-6" />} title={t("library.empty")} text={t("library.emptyText")} action={<Link href="/discover"><Button>{t("library.browse")}</Button></Link>} />
         ) : (
           <Card className="divide-y divide-white/[0.05]">
             {lib.data.items.map((it) => (

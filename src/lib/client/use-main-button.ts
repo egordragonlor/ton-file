@@ -30,7 +30,7 @@ export function useMainButton(opts: { text: string; onClick: () => void; visible
   useEffect(() => {
     const mb = mainButton();
     if (!mb) return;
-    mb.setParams({ text, color: "#7c3aed", text_color: "#ffffff", is_active: enabled && !loading, is_visible: visible, has_shine_effect: enabled && !loading });
+    mb.setParams({ text, color: "#8b5cf6", text_color: "#ffffff", is_active: enabled && !loading, is_visible: visible, has_shine_effect: enabled && !loading });
     if (loading) mb.showProgress(false);
     else mb.hideProgress();
   }, [text, visible, loading, enabled]);

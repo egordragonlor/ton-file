@@ -67,3 +67,35 @@ test("upload inspection: executables and disguised files are rejected", async ()
   assert.equal(await inspectHead(new TextEncoder().encode("LUT_3D_SIZE 2\n0 0 0\n"), "cube"), null);
   assert.equal(extensionOf("My.Pack.ZIP"), "zip");
 });
+
+test("deliveries: d_ deep links round-trip", async () => {
+  const { buildStartParam, parseStartParam } = await import("../src/lib/shared/links");
+  assert.equal(buildStartParam({ delivery: "Xy7aB2cD9q" }), "d_Xy7aB2cD9q");
+  assert.deepEqual(parseStartParam("d_Xy7aB2cD9q"), { delivery: "Xy7aB2cD9q" });
+  assert.deepEqual(parseStartParam("delivery_Xy7aB2cD9q"), { delivery: "Xy7aB2cD9q" });
+});
+
+test("deliveries: expiry only applies to deliveries", async () => {
+  const { isExpired } = await import("../src/lib/server/commerce");
+  const past = new Date(Date.now() - 1000).toISOString();
+  const future = new Date(Date.now() + 60_000).toISOString();
+  assert.equal(isExpired({ kind: "delivery", delivery_expires_at: past }), true);
+  assert.equal(isExpired({ kind: "delivery", delivery_expires_at: future }), false);
+  assert.equal(isExpired({ kind: "delivery", delivery_expires_at: null }), false);
+  assert.equal(isExpired({ kind: "listing", delivery_expires_at: past }), false);
+});
+
+test("deliveries: status is derived from product, files and payment", async () => {
+  const { deliveryStatus } = await import("../src/lib/server/deliveries");
+  const clean = [{ uploaded_at: "x", scan_status: "clean" }];
+  const past = new Date(Date.now() - 1000).toISOString();
+  assert.equal(deliveryStatus({ status: "draft", files: [] }, false, false), "draft");
+  assert.equal(deliveryStatus({ status: "draft", files: [{ uploaded_at: null, scan_status: "pending" }] }, false, false), "draft");
+  assert.equal(deliveryStatus({ status: "draft", files: [{ uploaded_at: "x", scan_status: "pending" }] }, false, false), "processing");
+  assert.equal(deliveryStatus({ status: "pending_review", files: clean }, false, false), "processing");
+  assert.equal(deliveryStatus({ status: "published", kind: "delivery", files: clean }, false, false), "awaiting_payment");
+  assert.equal(deliveryStatus({ status: "published", kind: "delivery", delivery_expires_at: past, files: clean }, false, false), "expired");
+  assert.equal(deliveryStatus({ status: "published", kind: "delivery", delivery_expires_at: past, files: clean }, true, false), "paid");
+  assert.equal(deliveryStatus({ status: "unpublished", files: clean }, true, true), "delivered");
+  assert.equal(deliveryStatus({ status: "unpublished", files: clean }, false, false), "archived");
+});
