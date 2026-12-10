@@ -19,7 +19,7 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ handle:
   const prof = (Array.isArray(cp?.profile) ? cp?.profile[0] : cp?.profile) as { is_suspended: boolean } | undefined;
   if (!cp || prof?.is_suspended) throw notFound("Store not found");
 
-  let q = supa.from("products").select(PRODUCT_SELECT).eq("creator_id", cp.profile_id).eq("status", "published");
+  let q = supa.from("products").select(PRODUCT_SELECT).eq("creator_id", cp.profile_id).eq("status", "published").eq("kind", "listing");
   if (!env.demoMode()) q = q.eq("is_demo", false);
   const { data: products } = await q.order("is_featured", { ascending: false }).order("published_at", { ascending: false }).limit(100);
   const list = (products ?? []).map((p) => productDto(p));

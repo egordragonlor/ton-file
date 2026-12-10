@@ -21,10 +21,10 @@ import type { Product, ProductFile } from "@/lib/client/types";
 // ---------------------------------------------------------------------------
 // Upload helpers: reserve → PUT to signed URL → confirm (server scans the file)
 // ---------------------------------------------------------------------------
-export async function uploadProductFile(productId: string, file: File, onProgress: (p: number) => void) {
+export async function uploadProductFile(productId: string, file: File, onProgress: (p: number) => void, role: "original" | "preview" = "original") {
   const r = await api<{ fileId: string; upload: { url: string; contentType: string } }>(`/api/studio/products/${productId}/files`, {
     method: "POST",
-    json: { fileName: file.name, size: file.size },
+    json: { fileName: file.name, size: file.size, role },
   });
   await uploadWithProgress(r.upload.url, file, r.upload.contentType, onProgress);
   const done = await api<{ file: { id: string; original_name: string; extension: string; size_bytes: number; scan_status: string; scan_note: string } }>(

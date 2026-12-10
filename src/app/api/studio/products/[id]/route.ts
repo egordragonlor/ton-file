@@ -58,6 +58,8 @@ const Patch = z.object({
   description: z.string().trim().max(4000).nullable().optional(),
   category: z.string().max(40).nullable().optional(),
   price_stars: z.number().int().positive().optional(),
+  client_contact: z.string().trim().max(120).nullable().optional(),
+  delivery_expires_at: z.string().datetime().nullable().optional(),
 });
 
 export const PATCH = handle(async (req: Request, ctx: Ctx) => {
@@ -69,6 +71,8 @@ export const PATCH = handle(async (req: Request, ctx: Ctx) => {
   const update: Record<string, unknown> = {};
   if (b.title !== undefined) update.title = b.title;
   if (b.description !== undefined) update.description = b.description || null;
+  if (b.client_contact !== undefined) update.client_contact = b.client_contact || null;
+  if (b.delivery_expires_at !== undefined) update.delivery_expires_at = b.delivery_expires_at;
   if (b.price_stars !== undefined) {
     const settings = await getSettings();
     if (b.price_stars < settings.min_price_stars || b.price_stars > settings.max_price_stars)

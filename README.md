@@ -1,6 +1,8 @@
-# TON FILE 2.0
+# TON FILE 2.1
 
-**Every file can be a product.**
+**Your work. One link. Paid and delivered.**
+
+**2.1: Deliveries.** TON FILE is now a delivery and payment tool for video editors, 3D artists, motion designers and agencies. Upload a finished project, send one private link, and the client previews, approves and pays in Stars. The originals unlock after payment. See [docs/DELIVERIES.md](docs/DELIVERIES.md). The 2.0 marketplace below is still available from Profile.
 
 TON FILE is a Telegram Mini App for digital file commerce. Creators upload digital products, set a price in **Telegram Stars**, share a link and get sales. Buyers discover, pay and download without leaving Telegram.
 
@@ -25,6 +27,7 @@ Built for 3D artists, motion designers, video editors, graphic designers and dev
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion (Framer Motion) · Supabase (Postgres + Storage) · Telegram Mini Apps SDK + Bot API · Vercel.
 
 ## Documentation
+- [docs/DELIVERIES.md](docs/DELIVERIES.md): 2.1 deliveries, statuses, preview protection, screens
 - [docs/PAYMENTS.md](docs/PAYMENTS.md): Stars flow, idempotency, refunds, creator economics
 - [docs/DATABASE.md](docs/DATABASE.md): schema, functions, RLS
 - [docs/SECURITY.md](docs/SECURITY.md): security checklist
@@ -43,7 +46,7 @@ npm run dev                       # http://localhost:3000
 npm test                          # unit tests
 ```
 
-1. **Supabase:** in the SQL Editor, run `supabase/migrations/20261209100000_tonfile_v2.sql`. It creates the tables, functions, RLS and both storage buckets.
+1. **Supabase:** in the SQL Editor, run `supabase/migrations/20261209100000_tonfile_v2.sql`, then `supabase/migrations/20261210120000_deliveries.sql`. They create the tables, functions, RLS and both storage buckets.
    If you previously ran the v1 (TON) migration, run `supabase/reset_v1.sql` first.
 2. **Env:** set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET` (`openssl rand -base64 48`), `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (`openssl rand -hex 32`) and `ADMIN_TELEGRAM_IDS` (your Telegram ID).
    If something is missing, the app opens a **Finish setup** screen listing the missing variable names.

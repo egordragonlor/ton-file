@@ -2,8 +2,9 @@
 
 import { createContext, useCallback, useContext, type ReactNode } from "react";
 import type { Locale } from "./types";
+import { HUD_EN, HUD_RU, HUD_UK } from "./i18n-hud";
 
-const en = {
+const enBase = {
   "app.tagline": "Every file can be a product.",
   "nav.discover": "Discover",
   "nav.library": "Library",
@@ -253,6 +254,7 @@ const en = {
   "admin.audit": "Audit log",
 } as const;
 
+const en = { ...enBase, ...HUD_EN };
 export type TKey = keyof typeof en;
 type Dict = Record<TKey, string>;
 
@@ -488,6 +490,7 @@ const ru: Dict = {
   "admin.creators": "Авторы",
   "admin.settings": "Настройки",
   "admin.audit": "Журнал действий",
+  ...HUD_RU,
 };
 
 const uk: Dict = {
@@ -722,6 +725,7 @@ const uk: Dict = {
   "admin.creators": "Автори",
   "admin.settings": "Налаштування",
   "admin.audit": "Журнал дій",
+  ...HUD_UK,
 };
 
 const DICTS: Record<Locale, Dict> = { en, ru, uk };

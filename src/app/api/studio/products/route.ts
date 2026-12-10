@@ -8,13 +8,14 @@ import { PRODUCT_SELECT, ensureCreatorProfile, productDto } from "@/lib/server/d
 
 export const dynamic = "force-dynamic";
 
-/** All my products (every status except hard-deleted). */
+/** All my marketplace products (every status except hard-deleted). */
 export const GET = handle(async (req: Request) => {
   const s = await requireUser(req);
   const { data, error } = await db()
     .from("products")
     .select(PRODUCT_SELECT)
     .eq("creator_id", s.profileId)
+    .eq("kind", "listing") // deliveries live in /api/studio/deliveries
     .order("updated_at", { ascending: false })
     .limit(300);
   if (error) throw error;

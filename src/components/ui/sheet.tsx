@@ -18,7 +18,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={title}>
           <motion.div className="absolute inset-0 bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
-            className="safe-bottom absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] max-w-lg overflow-y-auto rounded-t-[28px] border-t border-white/10 bg-[#0b0a12] px-5 pt-3"
+            className="safe-bottom absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] max-w-lg overflow-y-auto rounded-t-[28px] border-t border-white/10 bg-[#101017] px-5 pt-3"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}

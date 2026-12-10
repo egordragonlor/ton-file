@@ -2,47 +2,150 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { motion } from "motion/react";
-import { Compass, Library, Plus, LayoutDashboard, UserRound, Loader2, Send, AlertTriangle, Search } from "lucide-react";
+import { House, PackageOpen, Activity, UserRound, Loader2, Send, AlertTriangle, Bell, ArrowDownLeft, Undo2 } from "lucide-react";
 import { useSession } from "@/lib/client/session";
 import { useT } from "@/lib/client/i18n";
+import { useApi } from "@/lib/client/use-api";
+import { timeAgo } from "@/lib/client/format";
+import { Sheet } from "./ui/sheet";
+import { Stars, StarGlyph } from "./ui/stars";
 import { haptic } from "@/lib/client/telegram";
 import { Button, Card } from "./ui/primitives";
+
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <div className={clsx("relative grid size-8 place-items-center rounded-[10px] bg-[linear-gradient(140deg,#a78bfa,#8b5cf6_45%,#5b6cf6)] shadow-[0_0_24px_-6px_rgba(139,92,246,0.9),inset_0_1px_0_rgba(255,255,255,0.35)]", className)}>
+      <svg viewBox="0 0 24 24" className="size-[17px]" fill="none" aria-hidden>
+        <path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z" stroke="white" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M14 3.5V8h4" stroke="white" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M12.5 10.5v5.2m-2.3-2.3 2.3 2.4 2.3-2.4" stroke="white" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
 
 export function Logo({ className }: { className?: string }) {
   return (
     <div className={clsx("flex items-center gap-2", className)}>
-      <div className="relative grid size-8 place-items-center rounded-[10px] bg-[linear-gradient(135deg,#7c3aed,#2563eb)] shadow-[0_0_24px_-4px_rgba(124,58,237,0.8)]">
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden>
-          <path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z" stroke="white" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M14 3.5V8h4" stroke="white" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="m12.5 10.5 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2.1 1.1.4-2.3-1.7-1.6 2.3-.3 1.1-2.1Z" fill="white" />
-        </svg>
-      </div>
+      <LogoMark />
       <span className="font-display text-[17px] font-semibold tracking-tight">
-        TON <span className="gradient-text">FILE</span>
+        TON <span className="font-normal text-white/70">FILE</span>
       </span>
     </div>
   );
 }
 
-function Header() {
-  const { config } = useSession();
+interface Pulse {
+  balance: { available: number; pending: number } | null;
+  events: { id: string; type: "payment" | "refund"; title: string; productId: string | null; kind: string; who: string | null; stars: number; at: string | null }[];
+}
+
+const SEEN_KEY = "tonfile.seen";
+function readSeen() {
+  try {
+    return localStorage.getItem(SEEN_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function Header({ variant }: { variant: "app" | "client" }) {
+  const { status, config, me } = useSession();
+  const t = useT();
+  const showTools = variant === "app" && status === "ready";
+  const { data: pulse } = useApi<Pulse>(showTools ? "/api/studio/pulse" : null);
+  const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState("");
+  useEffect(() => setSeen(readSeen()), []);
+  const latest = pulse?.events[0]?.at ?? "";
+  const unread = !!latest && latest > seen;
+
+  function openBell() {
+    haptic.tap();
+    setOpen(true);
+    if (latest) {
+      try {
+        localStorage.setItem(SEEN_KEY, latest);
+      } catch {
+        /* ignore */
+      }
+      setSeen(latest);
+    }
+  }
+
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-1 flex items-center justify-between bg-black/70 px-4 py-3 backdrop-blur-xl">
-      <Link href="/" aria-label="TON FILE home">
-        <Logo />
-      </Link>
-      <div className="flex items-center gap-2">
-        {config?.testEnv && <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">Test</span>}
-        {config?.demo && <span className="rounded-full border border-sky-400/25 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">Demo</span>}
-        <Link href="/search" aria-label="Search" onClick={() => haptic.tap()} className="grid size-9 place-items-center rounded-full border border-white/10 bg-white/[0.04]">
-          <Search className="size-4 text-white/70" />
+    <>
+      <header className="sticky top-0 z-30 -mx-4 mb-1 flex items-center justify-between gap-3 border-b border-white/[0.04] bg-[#08080d]/75 px-4 py-2.5 backdrop-blur-xl">
+        <Link href="/" aria-label="TON FILE home" className="shrink-0">
+          <Logo />
         </Link>
-      </div>
-    </header>
+        <div className="flex min-w-0 items-center gap-1.5">
+          {config?.testEnv && <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">Test</span>}
+          {config?.demo && <span className="rounded-full border border-sky-400/25 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">Demo</span>}
+          {showTools && (
+            <>
+              <Link
+                href="/transactions"
+                onClick={() => haptic.tap()}
+                aria-label={t("hdr.balance")}
+                className="flex h-9 items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] pl-2 pr-3 text-[13px] font-medium"
+              >
+                <StarGlyph className="size-4" />
+                <span className="tabular-nums">{pulse?.balance ? pulse.balance.available.toLocaleString("en-US").replace(/,/g, " ") : "—"}</span>
+              </Link>
+              <button onClick={openBell} aria-label={t("hdr.notifications")} className="relative grid size-9 place-items-center rounded-full border border-white/[0.08] bg-white/[0.03]">
+                <Bell className="size-4 text-white/75" />
+                {unread && <span className="absolute right-2 top-2 size-2 rounded-full bg-violet-400 ring-2 ring-[#08080d]" />}
+              </button>
+              <Link href="/settings" aria-label={t("hdr.profile")} onClick={() => haptic.tap()} className="grid size-9 place-items-center overflow-hidden rounded-full border border-white/[0.08] bg-[linear-gradient(135deg,#8b5cf6,#38bdf8)] text-sm font-semibold">
+                {me?.photo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={me.photo_url} alt="" className="size-full object-cover" />
+                ) : (
+                  (me?.first_name ?? me?.username ?? "?").slice(0, 1).toUpperCase()
+                )}
+              </Link>
+            </>
+          )}
+        </div>
+      </header>
+      {showTools && (
+        <Sheet open={open} onClose={() => setOpen(false)} title={t("hdr.notifications")}>
+          {!pulse?.events.length ? (
+            <p className="py-6 text-center text-sm text-[#858596]">{t("hdr.noEvents")}</p>
+          ) : (
+            <div className="divide-y divide-white/[0.05]">
+              {pulse.events.map((e) => (
+                <Link
+                  key={e.id}
+                  href={e.productId ? (e.kind === "delivery" ? `/deliveries/${e.productId}` : `/studio/products/${e.productId}`) : "/transactions"}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-3 py-3"
+                >
+                  <span className={clsx("grid size-9 shrink-0 place-items-center rounded-full", e.type === "payment" ? "bg-emerald-400/10 text-emerald-300" : "bg-rose-400/10 text-rose-300")}>
+                    {e.type === "payment" ? <ArrowDownLeft className="size-4" /> : <Undo2 className="size-4" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{e.type === "payment" ? t("hdr.payment") : t("hdr.refund")}</span>
+                    <span className="block truncate text-xs text-[#858596]">
+                      {e.title}
+                      {e.who ? ` · ${e.who}` : ""}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <Stars n={e.stars} signed className={clsx("text-sm font-medium", e.stars < 0 ? "text-rose-300" : "text-emerald-300")} />
+                    <span className="block text-[11px] text-[#858596]">{timeAgo(e.at)}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </Sheet>
+      )}
+    </>
   );
 }
 
@@ -50,30 +153,21 @@ function BottomNav() {
   const pathname = usePathname();
   const t = useT();
   const NAV = [
-    { href: "/", label: t("nav.discover"), Icon: Compass, match: (p: string) => p === "/" || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/s/") },
-    { href: "/library", label: t("nav.library"), Icon: Library, match: (p: string) => p.startsWith("/library") || p.startsWith("/checkout") },
-    { href: "/studio/new", label: t("nav.sell"), Icon: Plus, primary: true, match: () => false },
-    { href: "/studio", label: t("nav.studio"), Icon: LayoutDashboard, match: (p: string) => p.startsWith("/studio") && p !== "/studio/new" },
-    { href: "/settings", label: t("nav.profile"), Icon: UserRound, match: (p: string) => p.startsWith("/settings") || p.startsWith("/admin") },
+    { href: "/", label: t("nav.home"), Icon: House, match: (p: string) => p === "/" },
+    { href: "/deliveries", label: t("nav.deliveries"), Icon: PackageOpen, match: (p: string) => p.startsWith("/deliveries") },
+    { href: "/transactions", label: t("nav.transactions"), Icon: Activity, match: (p: string) => p.startsWith("/transactions") },
+    { href: "/settings", label: t("nav.profile"), Icon: UserRound, match: (p: string) => p.startsWith("/settings") || p.startsWith("/admin") || p.startsWith("/studio") || p.startsWith("/library") || p.startsWith("/discover") },
   ];
   return (
-    <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-black/85 backdrop-blur-2xl">
-      <div className="mx-auto grid max-w-lg grid-cols-5 px-2 pt-2">
-        {NAV.map(({ href, label, Icon, primary, match }) => {
+    <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-[#08080d]/85 backdrop-blur-2xl">
+      <div className="mx-auto grid max-w-lg grid-cols-4 px-3 pt-2">
+        {NAV.map(({ href, label, Icon, match }) => {
           const active = match(pathname);
-          if (primary)
-            return (
-              <Link key={href} href={href} aria-label={label} onClick={() => haptic.tap()} className="flex flex-col items-center">
-                <span className="grid size-12 -translate-y-3 place-items-center rounded-2xl bg-[linear-gradient(135deg,#7c3aed,#2563eb)] shadow-[0_10px_30px_-6px_rgba(99,102,241,0.8)] ring-4 ring-black">
-                  <Icon className="size-6 text-white" />
-                </span>
-              </Link>
-            );
           return (
-            <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => haptic.select()} className="relative flex flex-col items-center gap-1 py-1">
-              <Icon className={clsx("size-[22px] transition", active ? "text-white" : "text-white/35")} strokeWidth={active ? 2.2 : 1.8} />
-              <span className={clsx("text-[10px] font-medium transition", active ? "text-white" : "text-white/35")}>{label}</span>
-              {active && <motion.span layoutId="nav-dot" className="absolute -top-2 h-0.5 w-6 rounded-full bg-violet-400" />}
+            <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => haptic.select()} className="relative flex flex-col items-center gap-1 py-1 active:scale-95 transition-transform">
+              {active && <motion.span layoutId="nav-glow" className="absolute -top-2 h-[2px] w-8 rounded-full bg-[linear-gradient(90deg,#8b5cf6,#38bdf8)] shadow-[0_0_12px_rgba(139,92,246,0.9)]" />}
+              <Icon className={clsx("size-[22px] transition-colors", active ? "text-white" : "text-white/35")} strokeWidth={active ? 2.1 : 1.7} />
+              <span className={clsx("text-[10px] font-medium tracking-wide transition-colors", active ? "text-white" : "text-white/35")}>{label}</span>
             </Link>
           );
         })}
@@ -158,7 +252,7 @@ function NotConfigured() {
  * Page frame. `publicOk` pages (catalog, product, store) render for visitors
  * without a Telegram session; everything else requires one.
  */
-export function AppShell({ children, publicOk = false, hideNav = false }: { children: ReactNode; publicOk?: boolean; hideNav?: boolean }) {
+export function AppShell({ children, publicOk = false, hideNav = false, variant = "app" }: { children: ReactNode; publicOk?: boolean; hideNav?: boolean; variant?: "app" | "client" }) {
   const { status, error } = useSession();
   const t = useT();
   let body: ReactNode;
@@ -180,7 +274,7 @@ export function AppShell({ children, publicOk = false, hideNav = false }: { chil
     body = (
       <>
         <div className={clsx("mx-auto max-w-lg px-4", showNav ? "pb-32" : "pb-28")}>
-          <Header />
+          <Header variant={variant} />
           <motion.main initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}>
             {children}
           </motion.main>
@@ -201,8 +295,8 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return (
     <div className="mb-5 mt-3 flex items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-white/45">{subtitle}</p>}
+        <h1 className="font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em]">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-sm text-[#858596]">{subtitle}</p>}
       </div>
       {action}
     </div>

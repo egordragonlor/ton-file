@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -48,6 +48,10 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
   const p = data?.product;
   const v = data?.viewer;
+  // Private deliveries have their own client presentation.
+  useEffect(() => {
+    if (p?.kind === "delivery") router.replace(`/d/${p.slug}`);
+  }, [p?.kind, p?.slug, router]);
   const canBuy = !!p && !!v && status === "ready" && !v.access && p.status === "published" && !!config?.salesEnabled;
   const termsOk = !!v?.termsAccepted || agree;
 
@@ -108,7 +112,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         <Card className="mt-6 flex flex-col items-center p-8 text-center">
           <Lock className="mb-3 size-6 text-white/30" />
           <p className="font-display text-lg">{error}</p>
-          <Link href="/" className="mt-4"><Button variant="secondary">{t("library.browse")}</Button></Link>
+          <Link href="/discover" className="mt-4"><Button variant="secondary">{t("library.browse")}</Button></Link>
         </Card>
       ) : !p || !v ? (
         <div className="mt-3 space-y-3"><Skeleton className="aspect-[4/3]" /><Skeleton className="h-24" /><Skeleton className="h-32" /></div>

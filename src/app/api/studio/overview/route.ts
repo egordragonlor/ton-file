@@ -12,7 +12,7 @@ export const GET = handle(async (req: Request) => {
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
   const [creator, { data: products }, { data: orders }, { data: balance }] = await Promise.all([
     ensureCreatorProfile(s.profileId),
-    supa.from("products").select("id, status, views_count").eq("creator_id", s.profileId),
+    supa.from("products").select("id, status, views_count").eq("creator_id", s.profileId).eq("kind", "listing"),
     supa
       .from("orders")
       .select("id, status, amount_stars, creator_amount_stars, paid_at, refunded_at, created_at, product:products(title, slug), buyer:profiles!orders_buyer_id_fkey(username, first_name)")

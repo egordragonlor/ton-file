@@ -52,6 +52,16 @@ export async function productAccess(
   return null;
 }
 
+/** A delivery whose link expired can't be paid any more (paid clients keep access). */
+export function isExpired(p: { kind?: string | null; delivery_expires_at?: string | null }, now = Date.now()) {
+  return p.kind === "delivery" && !!p.delivery_expires_at && new Date(p.delivery_expires_at).getTime() <= now;
+}
+
+async function deliveryPaidByAnyone(productId: string) {
+  const { count } = await db().from("orders").select("id", { count: "exact", head: true }).eq("product_id", productId).eq("status", "paid");
+  return (count ?? 0) > 0;
+}
+
 export function splitAmount(amount: number, commissionBps: number, referralShareBps: number, hasReferrer: boolean) {
   const fee = Math.floor((amount * commissionBps) / 10_000);
   const referrer = hasReferrer ? Math.floor((fee * referralShareBps) / 10_000) : 0;
@@ -70,14 +80,16 @@ export async function createOrder(buyer: { profileId: string; role: string }, sl
 
   const { data: product } = await supa
     .from("products")
-    .select("id, slug, title, description, price_stars, status, creator_id, is_bundle")
+    .select("id, slug, title, description, price_stars, status, creator_id, is_bundle, kind, delivery_expires_at")
     .eq("slug", slug)
     .maybeSingle();
   if (!product || product.status !== "published") throw notFound("Product is not available");
+  if (isExpired(product)) throw new HttpError(410, "delivery_expired", "This delivery link has expired");
   if (product.creator_id === buyer.profileId) throw badRequest("own_product", "You can't buy your own product");
 
   const access = await productAccess({ profileId: buyer.profileId, role: "user" }, product);
   if (access) throw conflict("already_owned", "You already own this product");
+  if (product.kind === "delivery" && (await deliveryPaidByAnyone(product.id))) throw conflict("delivery_paid", "This delivery has already been paid");
 
   const { data: profile } = await supa.from("profiles").select("terms_accepted_at").eq("id", buyer.profileId).single();
   if (!profile?.terms_accepted_at) {
@@ -200,12 +212,12 @@ export async function checkPreCheckout(q: PreCheckoutQuery): Promise<{ ok: true 
   const supa = db();
   const { data: order } = await supa
     .from("orders")
-    .select("id, status, amount_stars, expires_at, buyer_id, product_id, buyer:profiles!orders_buyer_id_fkey(telegram_id, is_suspended), product:products(status, creator_id)")
+    .select("id, status, amount_stars, expires_at, buyer_id, product_id, buyer:profiles!orders_buyer_id_fkey(telegram_id, is_suspended), product:products(status, creator_id, kind, delivery_expires_at)")
     .eq("id", q.invoice_payload)
     .maybeSingle();
   if (!order) return { ok: false, error: "Unknown order." };
   const buyer = order.buyer as unknown as { telegram_id: number; is_suspended: boolean } | null;
-  const product = order.product as unknown as { status: string; creator_id: string } | null;
+  const product = order.product as unknown as { status: string; creator_id: string; kind: string; delivery_expires_at: string | null } | null;
 
   if (order.status !== "created") return { ok: false, error: "This order is already closed. Please start a new purchase." };
   if (new Date(order.expires_at).getTime() < Date.now()) return { ok: false, error: "This order expired. Please start a new purchase." };
@@ -213,6 +225,8 @@ export async function checkPreCheckout(q: PreCheckoutQuery): Promise<{ ok: true 
   if (buyer.is_suspended) return { ok: false, error: "Your account can't make purchases." };
   if (q.total_amount !== order.amount_stars) return { ok: false, error: "The price changed. Please reopen the product." };
   if (!product || product.status !== "published") return { ok: false, error: "This product is no longer available." };
+  if (isExpired(product)) return { ok: false, error: "This delivery link has expired." };
+  if (product.kind === "delivery" && (await deliveryPaidByAnyone(order.product_id))) return { ok: false, error: "This delivery has already been paid." };
   const settings = await getSettings();
   if (!settings.sales_enabled) return { ok: false, error: "Sales are temporarily paused." };
   const access = await productAccess({ profileId: order.buyer_id, role: "user" }, { id: order.product_id, creator_id: product.creator_id });
@@ -283,12 +297,24 @@ export async function handleSuccessfulPayment(from: TgUser, sp: SuccessfulPaymen
   // Paid → notify buyer and creator
   const { data: order } = await supa
     .from("orders")
-    .select("id, amount_stars, creator_amount_stars, product:products(title, slug), creator:profiles!orders_creator_id_fkey(telegram_id, notify_sales)")
+    .select("id, amount_stars, creator_amount_stars, product:products(id, title, slug, kind), creator:profiles!orders_creator_id_fkey(telegram_id, notify_sales)")
     .eq("id", orderId)
     .single();
-  const product = order?.product as unknown as { title: string; slug: string } | null;
+  const product = order?.product as unknown as { id: string; title: string; slug: string; kind: string } | null;
   const creator = order?.creator as unknown as { telegram_id: number; notify_sales: boolean } | null;
-  if (order && product) {
+  if (order && product && product.kind === "delivery") {
+    await notify(from.id, `✅ Payment confirmed. <b>${escapeHtml(product.title)}</b> is unlocked — download the original files now.`, [
+      { text: "Open delivery", web_app: { url: `${env.appUrl()}/d/${product.slug}` } },
+    ]);
+    if (creator?.notify_sales) {
+      const who = from.username ? `@${escapeHtml(from.username)}` : escapeHtml(from.first_name ?? "Your client");
+      await notify(
+        creator.telegram_id,
+        `⭐ <b>Delivery paid</b>\n${who} approved and paid <b>${escapeHtml(product.title)}</b>: ${order.amount_stars} ⭐\nYour share: ${order.creator_amount_stars} ⭐ (recorded in your earnings ledger)`,
+        [{ text: "Open delivery", web_app: { url: `${env.appUrl()}/deliveries/${product.id}` } }],
+      );
+    }
+  } else if (order && product) {
     await notify(from.id, `✅ <b>${escapeHtml(product.title)}</b> is yours. Open your library to download it.`, [
       { text: "Open download", web_app: { url: `${env.appUrl()}/library/${order.id}` } },
     ]);
